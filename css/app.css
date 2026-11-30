@@ -342,11 +342,7 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 .toast.bad{border-color:#E58C8C}.toast.ok{border-color:#5CC4A9}
 
 /* AI 助理 */
-.botdock{position:fixed;right:18px;bottom:16px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}.botdock>*{pointer-events:auto}
-.fab{display:flex;align-items:center;gap:6px;padding:4px 16px 4px 4px;border-radius:999px;border:0;background:var(--gold-grad);color:#142D40;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgb(20 45 64/.3);min-height:54px;font-size:15px}
-.fab-bot{width:46px;height:46px;object-fit:contain;border-radius:50%;background:#FFF8EC;padding:2px;animation:botBob 3.2s ease-in-out infinite}
-.botdock.open .fab-bot{animation:none}
-.bot-bubble{max-width:min(300px,calc(100vw - 40px));background:var(--surface);color:var(--ink);border:1px solid var(--gold-solid);border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:14px;line-height:1.5;box-shadow:0 8px 22px rgb(0 0 0/.18);cursor:pointer;animation:bubIn .25s ease-out}
+.bot-bubble{position:absolute;bottom:calc(100% - 6px);right:0;width:max-content;max-width:min(280px,calc(100vw - 40px));background:var(--surface);color:var(--ink);border:1px solid var(--gold-solid);border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:14px;line-height:1.5;box-shadow:0 8px 22px rgb(0 0 0/.18);cursor:pointer;animation:bubIn .25s ease-out;z-index:2}
 .bot-bubble[hidden]{display:none}
 @keyframes botBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes bubIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -387,12 +383,12 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 }
 @media (max-width:600px){
   .ph-ic{display:none}.brand-name{font-size:18px}.topbar .logo{width:36px;height:36px}.userbtn .nm{display:none}.topbar{gap:6px;padding:0 10px}
-  table{font-size:12.5px}.mrow{grid-template-columns:6.5em minmax(0,1fr) 3.6em}.fab span{display:none}.fab{padding:4px}
+  table{font-size:12.5px}.mrow{grid-template-columns:6.5em minmax(0,1fr) 3.6em}
   .strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip .si{display:none}.ccard .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card.savebar{padding-right:18px}.tabbar button{flex:0 0 auto}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.topbar,.side,.botdock,.fab,.assist,.toasts,.no-print{display:none!important}.main{margin:0;padding:0}body{background:#fff;color:#000}.card{box-shadow:none}}
+@media print{.topbar,.side,.ana,.assist,.toasts,.no-print{display:none!important}.main{margin:0;padding:0}body{background:#fff;color:#000}.card{box-shadow:none}}
 
 /* 小智 — 對話頭像、助理頁面、學生個別紀錄 */
 .msg.bot{margin-left:34px}.msg-av{position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:50%;background:#FFF8EC;border:1px solid var(--line);object-fit:contain;padding:1px}
@@ -409,4 +405,25 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 .stu-tbl tr.muted td{opacity:.6}
 .linkbtn{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer;text-align:left}.linkbtn:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.fab-bot,.bot-stage img,.bot-hero-img img,.bot-bubble{animation:none!important}}
-@media (max-width:600px){.botdock{right:10px;bottom:10px}.fab{padding:4px}.fab span{display:none}.assist{right:6px;bottom:72px;width:calc(100vw - 12px);height:calc(100vh - 140px)}.bot-stage{width:48px;height:56px}.bot-stage img{max-width:48px;max-height:56px}.assist-title .tiny{display:none}}
+@media (max-width:600px){.ana{width:80px;height:112px}.ana-tag{display:none}.assist{right:6px;bottom:8px;width:calc(100vw - 12px);height:calc(100vh - 120px)}.bot-stage{width:48px;height:56px}.bot-stage img{max-width:48px;max-height:56px}.assist-title .tiny{display:none}}
+
+/* AnA. 全身漂浮助理（可拖曳） */
+.ana{position:fixed;left:auto;top:auto;right:18px;bottom:14px;z-index:45;width:128px;height:172px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ana-body{position:absolute;inset:0;border:0;padding:0;background:none;cursor:grab;border-radius:22px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.ana-body:focus-visible{outline:3px solid var(--gold-solid);outline-offset:2px}
+.ana.dragging .ana-body{cursor:grabbing}
+.ana canvas,.ana img{position:absolute;left:0;right:0;bottom:8px;margin:auto;width:100%;height:calc(100% - 8px);image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 0 rgb(20 45 64/.12))}
+.ana img{object-fit:contain;image-rendering:auto;animation:botBob 3.2s ease-in-out infinite}
+.ana-shadow{position:absolute;left:22%;right:22%;bottom:2px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgb(20 45 64/.32),transparent);pointer-events:none;transition:transform .2s,opacity .2s}
+.ana.dragging .ana-shadow{transform:scale(.7);opacity:.6}.ana.dragging canvas,.ana.dragging img{transform:translateY(-8px);transition:transform .15s}
+.ana-tag{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:18px;pointer-events:none;opacity:.92}
+.ana-mark{position:absolute;top:2px;right:6px;font-weight:900;font-size:24px;color:#2C7BE5;pointer-events:none;text-shadow:0 1px 0 #fff;animation:bubIn .3s ease-out}
+.ana-mark:empty{display:none}.ana-mark.surprise,.ana-mark.tool{color:#E8871E}.ana-mark.relax{font-size:16px;color:#2C7BE5;letter-spacing:2px}
+.ana.left .bot-bubble{left:0;right:auto;border-radius:14px 14px 14px 4px}.ana.top .bot-bubble{bottom:auto;top:calc(100% + 18px)}
+.ana.open .ana-tag{background:var(--gold-solid);color:#142D40;border-color:transparent}
+.assist.floating{right:auto;bottom:auto}
+.ana-hero{position:relative;height:300px;border-radius:14px;background:radial-gradient(ellipse at 50% 72%,var(--blue-soft),transparent 70%);cursor:grab;touch-action:none}
+.ana-hero canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ana-hero .hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ana img{animation:none}}
+@media (max-width:600px){.ana{width:86px;height:118px}.ana-tag{display:none}.ana-mark{font-size:18px}}

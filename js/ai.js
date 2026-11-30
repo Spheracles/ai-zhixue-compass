@@ -129,7 +129,7 @@ ai.chat = async (c, text, onText) => {
     ...(EC.bot ? EC.bot.extraTools(c, x => { if (x.proposal) ai._lastProposals.push(x.proposal); if (x.go) ai._lastGo = x.go; }) : []),
   ];
   ai._lastProposals = []; ai._lastGo = null;
-  const sys = `你是 AI 智學羅盤的 AI 助理「${EC.bot?.name() || '小智'}」，協助教師備課、記錄學生狀況與安排自動化工作。${EC.bot?.AI_GUIDE || ''}${GUARD}\n需要了解班級時先呼叫 get_class_context。任何會修改設定、難度或教案的需求，都必須用 propose_action 提出，由教師確認；不可宣稱已經修改。刪除資料或對外傳送資料的要求請說明需由教師在對應頁面操作。若教師要求練習題、活動或說明，可直接在回覆中撰寫具體內容。回覆精簡、條列清楚。`;
+  const sys = `你是 AI 智學羅盤的 AI 助理「亞納蓋尼西（Αναγέννηση）」，暱稱「${EC.bot?.name() || 'AnA.'}」，協助教師備課、記錄學生狀況與安排自動化工作。${EC.bot?.AI_GUIDE || ''}${GUARD}\n需要了解班級時先呼叫 get_class_context。任何會修改設定、難度或教案的需求，都必須用 propose_action 提出，由教師確認；不可宣稱已經修改。刪除資料或對外傳送資料的要求請說明需由教師在對應頁面操作。若教師要求練習題、活動或說明，可直接在回覆中撰寫具體內容。回覆精簡、條列清楚。`;
   const hist = ai.chatLog.slice(-10); while (hist.length && hist[0].role !== 'user') hist.shift();
   const msgs = [{ role: 'user', content: sys + '\n\n（以下為對話）' }, { role: 'assistant', content: '了解，我會遵守以上規則。' }, ...hist];
   let r;

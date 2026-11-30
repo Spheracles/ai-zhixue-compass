@@ -1,4 +1,4 @@
-/* AI 智學羅盤 — AI 助理頁面（小智介紹、自動化排程管理、執行紀錄、使用說明） */
+/* AI 智學羅盤 — AI 助理頁面（AnA. 介紹與 3D 模型、自動化排程管理、執行紀錄、使用說明） */
 {
 const EC = window.EC, V = EC.V, R = EC.R, { esc, icon, fmtDT, nowISO } = EC;
 const EXAMPLES = {
@@ -13,16 +13,21 @@ EC.page('assistant', {
   title: 'AI 助理', icon: 'bot',
   render() {
     const rs = EC.S.routines, logs = EC.S.routineLog, on = rs.filter(r => r.enabled).length, ai = EC.ai.available('chat'), nm = EC.bot.name();
-    return V.ph('bot', `AI 助理「${nm}」`, '用自然語言詢問網站使用方法、請助理代為執行操作，或排定自動化流程，減少重複的手續。會修改資料的動作都會先請您確認。',
-      `<button class="btn gold" data-act="botOpen">${icon('msg')}和${esc(nm)}對話</button>`) +
+    return V.ph('bot', `AI 助理 ${esc(EC.ANA_FULL)}｜${esc(nm)}`, '用自然語言詢問網站使用方法、請助理代為執行操作，或排定自動化流程，減少重複的手續。會修改資料的動作都會先請您確認。',
+      `<button class="btn gold" data-act="botOpen">${icon('msg')}和 ${esc(nm)} 對話</button>`) +
       `<div class="grid gx" style="grid-template-columns:minmax(0,1.05fr) minmax(0,2fr);align-items:start">
-        <div class="card bot-hero"><div class="bot-hero-img"><img data-bot="full" src="${EC.bot.src(EC.bot.state)}" alt="AI 助理${esc(nm)}"></div>
-          <h3 style="margin:6px 0 2px">${esc(nm)}<span class="badge ${ai ? 'ai' : 'rule'}" style="margin-left:8px;vertical-align:2px">${ai ? 'Claude AI' : '規則式示範模式'}</span></h3>
+        <div class="card bot-hero"><div class="ana-hero" id="anaHero" title="拖曳可旋轉"><canvas id="anaHeroCv" aria-label="AnA. 的 3D 模型，可拖曳旋轉" role="img"></canvas><img class="ana-hero-fb" data-bot="full" src="${EC.bot.src(EC.bot.state)}" alt="AI 助理 ${esc(nm)}" hidden><span class="hint">拖曳可旋轉 360°</span></div>
+          <h3 style="margin:6px 0 0">${esc(EC.ANA_FULL)} <span class="muted" style="font-weight:500">${esc(EC.ANA_GREEK)}</span></h3>
+          <p class="small" style="margin:2px 0 6px">暱稱 <b>${esc(nm)}</b><span class="badge ${ai ? 'ai' : 'rule'}" style="margin-left:8px;vertical-align:1px">${ai ? 'Claude AI' : '規則式示範模式'}</span></p>
           <p class="small muted">${ai ? '由 Claude AI 理解您的問題，並透過網站內建工具查詢、提出操作與排程。' : '目前無法連線 Claude AI，助理以規則辨識固定句型：使用說明、學生紀錄、頁面導覽與排程都可以使用。'}</p>
-          <div class="field mt"><label for="botName">助理名稱</label><div class="row nowrap"><input id="botName" type="text" maxlength="10" value="${esc(nm)}"><button class="btn sm" data-act="botRename">更名</button></div></div>
+          <div class="row" style="justify-content:center;gap:4px">${[['calm', '平靜'], ['smile', '微笑'], ['confused', '困惑'], ['surprise', '驚喜'], ['happy', '開心'], ['relax', '放鬆'], ['walk', '走路'], ['wave', '揮手'], ['project', '投影數據'], ['tool', '工具夾']].map(([k, l]) => `<button type="button" class="btn sm ghost" data-act="botPose" data-k="${k}">${l}</button>`).join('')}</div>
+          <div class="field mt"><label for="botName">暱稱</label><div class="row nowrap"><input id="botName" type="text" maxlength="10" value="${esc(nm)}"><button class="btn sm" data-act="botRename">更名</button></div></div>
+          <div class="field"><label for="botRender">呈現方式</label><select id="botRender" data-live="botRender"><option value="3d" ${(EC.S.bot.render || '3d') === '3d' ? 'selected' : ''}>3D 模型（像素風，可轉身）</option><option value="2d" ${EC.S.bot.render === '2d' ? 'selected' : ''}>2D 像素圖</option></select></div>
+          <div class="row"><button class="btn sm" data-act="botResetPos">${icon('undo')}把 ${esc(nm)} 移回右下角</button></div>
+          <p class="tiny muted">${esc(nm)} 可以用滑鼠或手指拖曳到頁面任何位置，位置會記住；鍵盤可用方向鍵移動、Home 回到右下角。</p>
           <label class="switch mt"><input type="checkbox" data-live="botPref" data-k="greet" ${EC.S.bot.greet !== false ? 'checked' : ''}><span>開啟網站時打招呼並提醒待辦</span></label>
           <label class="switch"><input type="checkbox" data-live="botPref" data-k="idleSleep" ${EC.S.bot.idleSleep !== false ? 'checked' : ''}><span>閒置 3 分鐘後進入放鬆模式</span></label>
-          <details class="mt"><summary class="small b">表情與動作</summary><div class="bot-gallery">${GALLERY.map(([k, l]) => `<button type="button" data-act="botPose" data-k="${k}" title="${l}"><img src="${EC.bot.src(k)}" alt="" loading="lazy"><span>${l}</span></button>`).join('')}</div><p class="tiny muted mt">三視圖</p><div class="bot-gallery views">${[['front', '正面'], ['side', '側面'], ['back', '背面']].map(([k, l]) => `<figure><img src="img/bot/${k}.png" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('')}</div></details>
+          <details class="mt"><summary class="small b">2D 原始像素圖</summary><div class="bot-gallery">${GALLERY.map(([k, l]) => `<button type="button" data-act="botPose" data-k="${k}" title="${l}"><img src="${EC.bot.src(k)}" alt="" loading="lazy"><span>${l}</span></button>`).join('')}</div><p class="tiny muted mt">三視圖</p><div class="bot-gallery views">${[['front', '正面'], ['side', '側面'], ['back', '背面']].map(([k, l]) => `<figure><img src="img/bot/${k}.png" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('')}</div></details>
         </div>
         <div class="stack">
           <div class="grid g3 gx">${[['help', '問使用方法', '用一般句子問功能在哪、怎麼操作，助理會回答並帶您前往。'], ['agent', '代為執行', '記錄學生狀況、調整難度、產生教案、執行分析，確認後由助理完成。'], ['routine', '自動化排程', '一句話建立每天、每週、課前或事件後自動執行的工作。']].map(([k, t, d]) => `<div class="card">${V.ch({ help: 'help', agent: 'wand', routine: 'clock' }[k], t)}<p class="small muted">${d}</p><div class="stack" style="gap:6px">${EXAMPLES[k].map(x => `<button class="btn sm ghost ask" data-act="botAsk" data-q="${esc(x)}">「${esc(x)}」</button>`).join('')}</div></div>`).join('')}</div>
@@ -37,11 +42,21 @@ EC.page('assistant', {
             ${logs.length ? `<ul class="list">${logs.slice(0, 20).map(l => `<li style="align-items:flex-start"><span class="dot ${l.status === 'partial' ? 'bad' : l.alerts ? 'warn' : 'ok'}" style="margin-top:7px"></span><span style="flex:1"><b class="small">${esc(l.name)}</b> <span class="tiny muted">${fmtDT(l.at)}・${{ manual: '手動', event: '事件', schedule: '排程' }[l.reason] || ''}</span><br>${l.lines.map(x => `<span class="tiny">• ${esc(x)}</span>`).join('<br>')}</span>${l.report ? `<button class="btn sm" data-act="rtReport" data-id="${l.id}">${icon('download')}週報</button>` : ''}</li>`).join('')}</ul>` : '<div class="empty">尚無執行紀錄</div>'}</div>
         </div></div>`;
   },
+  after() {
+    const cv = document.getElementById('anaHeroCv'), box = document.getElementById('anaHero'); if (!cv) return;
+    EC.anaHero = (EC.S.bot.render || '3d') === '3d' && EC.ana3d ? EC.ana3d.mount(cv, { pixel: 3, pitch: .18 }) : null;
+    if (!EC.anaHero) { cv.hidden = true; box.querySelector('.ana-hero-fb').hidden = false; box.querySelector('.hint').hidden = true; return; }
+    EC.anaHero.set(EC.bot.state); let d = null, yaw = 0, auto = setInterval(() => { if (!d && EC.anaHero && cv.isConnected) { yaw += .02; EC.anaHero.setYaw(yaw); } else if (!cv.isConnected) clearInterval(auto); }, 50);
+    box.addEventListener('pointerdown', e => { d = { x: e.clientX, y0: yaw }; try { box.setPointerCapture(e.pointerId); } catch (er) {} });
+    box.addEventListener('pointermove', e => { if (!d) return; yaw = d.y0 + (e.clientX - d.x) / 60; EC.anaHero.setYaw(yaw); });
+    const up = () => { d = null; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  },
   acts: {
+    botResetPos: () => EC.ana?.reset(),
     botOpen: () => EC.openAssist(true),
     botAsk: el => { EC.openAssist(true); const ta = document.getElementById('assistText'); ta.value = el.dataset.q; document.getElementById('assistForm').requestSubmit(); },
     botPose: el => { EC.bot.set(el.dataset.k, 2500); },
-    botRename: () => { const v = document.getElementById('botName').value.trim().slice(0, 10); if (!v) { EC.toast('請輸入名稱', 'bad'); return; } EC.S.bot.name = v; EC.markDirty(); EC.render(); EC.bot.react('happy', `從現在起我叫「${v}」！`); },
+    botRename: () => { const v = document.getElementById('botName').value.trim().slice(0, 10); if (!v) { EC.toast('請輸入名稱', 'bad'); return; } EC.S.bot.name = v; EC.markDirty(); EC.render(); EC.bot.react('happy', `從現在起叫我「${v}」！`); const t = document.getElementById('anaTag'); if (t) t.textContent = v; },
     rtNew: () => editModal(null),
     rtEdit: el => editModal(EC.S.routines.find(r => r.id === el.dataset.id)),
     rtParse: () => { const t = document.getElementById('rtNL').value.trim(); if (!t) { EC.toast('請輸入一句描述', 'bad'); return; } const p = R.parse(t);
@@ -56,6 +71,7 @@ EC.page('assistant', {
   lives: {
     rtToggle: el => { const r = EC.S.routines.find(x => x.id === el.dataset.id); r.enabled = el.checked; r.updatedAt = nowISO(); EC.markDirty(); EC.render(); },
     botPref: el => { EC.S.bot[el.dataset.k] = el.checked; EC.markDirty(); },
+    botRender: el => { EC.S.bot.render = el.value; EC.markDirty(); EC.ana?.mountModel(); EC.render(); },
   },
 });
 

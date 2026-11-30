@@ -43,16 +43,20 @@
   <div class="main"><main id="main" tabindex="-1"></main></div>
 </div>
 
-<div class="botdock" id="botDock">
+<div class="ana" id="anaDock" data-state="calm">
   <div class="bot-bubble" id="botBubble" role="status" hidden></div>
-  <button class="fab" id="fab" type="button" aria-label="開啟 AI 助理" aria-expanded="false">
-    <img class="fab-bot" data-bot="face" src="img/bot/face_calm.png" alt="" width="46" height="46"><span>AI 助理</span>
+  <span class="ana-mark" id="anaMark" aria-hidden="true"></span>
+  <button class="ana-body" id="fab" type="button" aria-label="AI 助理 AnA.：點一下開啟對話；可用滑鼠或手指拖曳到任何位置，或用方向鍵移動" aria-expanded="false">
+    <canvas id="anaCanvas" width="60" height="80" aria-hidden="true"></canvas>
+    <img id="anaImg" src="img/bot/front.png" alt="" hidden>
+    <span class="ana-shadow" aria-hidden="true"></span>
   </button>
+  <span class="ana-tag" id="anaTag">AnA.</span>
 </div>
 <section class="assist" id="assist" aria-label="AI 助理" hidden>
   <header>
     <div class="bot-stage" id="botStage" data-state="calm"><img data-bot="full" src="img/bot/calm.png" alt=""></div>
-    <div class="assist-title"><b id="assistName">AI 助理 小智</b><span class="tiny">問使用方法・代為執行・自動化排程</span><span id="assistMode" class="badge"></span></div>
+    <div class="assist-title"><b id="assistName">AI 助理 AnA.</b><span class="tiny">問使用方法・代為執行・自動化排程</span><span id="assistMode" class="badge"></span></div>
     <button class="iconbtn" id="assistPage" type="button" aria-label="開啟 AI 助理頁面" title="排程與設定"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
     <button class="iconbtn" id="assistClose" type="button" aria-label="關閉 AI 助理"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
@@ -70,6 +74,7 @@
 <script src="js/students.js"></script>
 <script src="js/planner.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/ana3d.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/demo.js"></script>
 <script src="js/ui.js"></script>
@@ -88,5 +93,6 @@
 <script src="js/p_teacher.js"></script>
 <script src="js/p_system.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ana_dock.js"></script>
 </body>
 </html>

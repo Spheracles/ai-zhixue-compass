@@ -1,4 +1,4 @@
-/* AI 智學羅盤 — AI 助理「小智」：表情動作、使用說明問答、代理執行、自動化排程（網站開啟時執行） */
+/* AI 智學羅盤 — AI 助理「亞納蓋尼西（Αναγέννηση）」暱稱 AnA.：表情動作、使用說明問答、代理執行、自動化排程（網站開啟時執行） */
 {
 const EC = window.EC, { esc, icon, uid, nowISO, isNum, round, clamp, isoDay } = EC;
 
@@ -32,6 +32,10 @@ EC.HELP_KB = [
     a: '可以。在對話框直接說，例如「每週五下午 4 點幫我分析本週回饋並產生週報」或「每天早上 7 點半提醒我要追蹤的學生」，助理會整理成排程請您確認。排程也可在「AI 助理」頁面新增、暫停或立即執行。排程在網站開啟時執行，錯過的會在下次開啟時補執行一次。' },
   { id: 'agent', k: ['代理', '幫我做', '代為', '執行', '可以做什麼', '能做什麼', '功能'], q: 'AI 助理可以幫我做哪些事？', go: 'assistant',
     a: 'AI 助理可以：回答使用方法並帶您到對應頁面；記錄學生個別狀況（例如「3 號今天理解 2 分、需要協助」）；調整難度、課程時間、網路或授課方式並重新生成教案草稿；執行教學分析；建立與管理自動化排程。會修改資料的動作都會先請您確認；刪除資料與對外傳送不會代為執行。' },
+  { id: 'ana', k: ['拖曳', '移動', '擋住', '遮住', '位置', '全身', '3d', '模型', '轉身'], q: 'AnA. 擋住畫面時可以移動嗎？', go: 'assistant',
+    a: '可以。用滑鼠或手指按住 AnA. 拖曳到頁面任何位置，放開後位置會被記住；用鍵盤時先按 Tab 選到 AnA.，再用方向鍵移動（加 Shift 一次移動更多），按 Home 回到右下角。點一下 AnA. 會在它旁邊打開對話視窗。「AI 助理與排程」頁面可以切換 3D 模型或 2D 像素圖、更改暱稱。' },
+  { id: 'name', k: ['名字', '你是誰', '亞納', 'anagennisi', 'αναγέννηση', '暱稱', '叫什麼'], q: 'AnA. 是誰？', go: 'assistant',
+    a: '我是 AI 智學羅盤的 AI 助理「亞納蓋尼西」（希臘文 Αναγέννηση，意思是「重生、復興」），暱稱 AnA.。我可以回答網站的使用方法、代為記錄或調整（需要您確認），也能幫您排定自動化流程。' },
   { id: 'course', k: ['課程', '課綱', '單元', '學習目標', '版本'], q: '如何設定課程與單元？', go: 'courses',
     a: '在「教材資源庫 › 課程管理中心」設定課程名稱、總堂數、課綱（每行一堂，可用「主題｜目標」格式）、單元與驗收標準，並可保存課程版本。' },
   { id: 'env', k: ['環境', '網路', '設備', '線上', '實體', '課程時間', '分鐘'], q: '教學環境要怎麼設定？', go: 'environment',
@@ -56,7 +60,7 @@ EC.helpSearch = (q, n = 3) => {
 };
 EC.PAGE_NAMES = { dashboard: ['教學總覽', '首頁', '儀表板', '總覽'], planning: ['智慧備課中心', '備課', '教案'], difficulty: ['教學難度調節中心', '難度'], lessons: ['課堂進度與紀錄', '課堂', '進度'],
   analysis: ['AI 教學分析中心', '分析'], outcomes: ['教學成效分析中心', '成效'], classes: ['班級管理中心', '班級'], feedback: ['學習回饋中心', '回饋', '問卷'], students: ['學生個別狀況', '學生', '個別', '名冊'],
-  courses: ['課程管理中心', '課程', '課綱'], environment: ['教學環境設定', '環境'], workflow: ['自動化工作流程中心', '工作流程'], assistant: ['AI 助理', '排程', '小智'], teacher: ['教師設定中心', '教師設定'], system: ['系統設定中心', '系統', '備份'], wizard: ['首次使用引導精靈', '精靈'] };
+  courses: ['課程管理中心', '課程', '課綱'], environment: ['教學環境設定', '環境'], workflow: ['自動化工作流程中心', '工作流程'], assistant: ['AI 助理', '排程', 'AnA', '亞納', '亞納蓋尼西', '3D'], teacher: ['教師設定中心', '教師設定'], system: ['系統設定中心', '系統', '備份'], wizard: ['首次使用引導精靈', '精靈'] };
 EC.findPage = (t) => { let best = null, bl = 0; Object.entries(EC.PAGE_NAMES).forEach(([k, ns]) => ns.forEach(n => { if (t.includes(n) && n.length > bl) { best = k; bl = n.length; } })); return best; };
 
 /* =========================================================
@@ -245,12 +249,13 @@ R.fireEvent = async (ev) => {
 R.start = () => { if (R._timer) return; R._timer = setInterval(R.tick, 60e3); setTimeout(R.tick, 1500); };
 
 /* =========================================================
-   三、小智：表情與動作
+   三、AnA.：表情與動作
    ========================================================= */
 const IMG = 'img/bot/';
 const STATES = { calm: ['calm', 'calm'], smile: ['smile', 'smile'], confused: ['confused', 'confused'], surprise: ['surprise', 'surprise'], happy: ['happy', 'happy'], relax: ['relax', 'relax'],
   walk: ['walk', 'calm'], wave: ['wave', 'smile'], project: ['project', 'calm'], tool: ['tool', 'surprise'] };
-const bot = EC.bot = { state: 'calm', name: () => EC.S.bot?.name || '小智' };
+EC.ANA_FULL = '亞納蓋尼西'; EC.ANA_GREEK = 'Αναγέννηση';
+const bot = EC.bot = { state: 'calm', name: () => { const n = EC.S.bot?.name; return n && n !== '小智' ? n : 'AnA.'; } };
 EC.BOT_STATES = STATES;
 bot.src = (s, face) => IMG + (face ? 'face_' + STATES[s][1] : STATES[s][0]) + '.png';
 let revertT = null, lastAct = Date.now();
@@ -258,6 +263,7 @@ bot.set = (s, ms = 0) => {
   if (!STATES[s]) s = 'calm'; bot.state = s;
   document.querySelectorAll('[data-bot]').forEach(img => { const face = img.dataset.bot === 'face'; const src = bot.src(s, face); if (img.getAttribute('src') !== src) img.setAttribute('src', src); img.dataset.state = s; });
   const st = document.getElementById('botStage'); if (st) st.dataset.state = s;
+  EC.ana?.setState(s); EC.anaHero?.set(s);
   clearTimeout(revertT); if (ms) revertT = setTimeout(() => bot.set('calm'), ms);
 };
 bot.say = (text, ms = 7000) => {

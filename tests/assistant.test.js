@@ -83,7 +83,10 @@ t('nextRun text', /12\/04|12-04|12月/.test(R.nextRun(mk({type:'weekly',days:[5]
  it=EC.bot.ruleIntent(A,'我的排程'); t('list routines', it&&/個排程/.test(it.text));
  it=EC.bot.ruleIntent(A,'99號理解3分'); t('missing seat', it&&/還沒有 99 號/.test(it.text));
  t('action question passthrough', EC.bot.ruleIntent(A,'可以幫我降低下一堂課的難度嗎？')===null);
- it=EC.bot.ruleIntent(A,'小智可以幫我做哪些事？'); t('capabilities help', it&&it.buttons[0].go==='assistant', it&&it.text);
+ it=EC.bot.ruleIntent(A,'AnA. 可以幫我做哪些事？'); t('capabilities help', it&&it.buttons[0].go==='assistant', it&&it.text);
+ it=EC.bot.ruleIntent(A,'AnA. 擋住畫面可以移動嗎？'); t('help move', it&&/拖曳/.test(it.text), it&&it.text);
+ it=EC.bot.ruleIntent(A,'你是誰？'); t('help name', it&&/亞納蓋尼西/.test(it.text), it&&it.text);
+ t('default name', EC.bot.name()==='AnA.');
  t('passthrough', EC.bot.ruleIntent(A,'請幫我降低下一堂課的難度')===null);
  t('help search', EC.helpSearch('排程怎麼用')[0].id==='routine', EC.helpSearch('排程怎麼用').map(x=>x.id));
  t('kb pages exist', EC.HELP_KB.every(e=>EC.PAGE_NAMES[e.go]), EC.HELP_KB.filter(e=>!EC.PAGE_NAMES[e.go]).map(e=>e.id));
