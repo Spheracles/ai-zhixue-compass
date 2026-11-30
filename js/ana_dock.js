@@ -39,9 +39,16 @@ function mountModel() {
   ana.setState(EC.bot?.state || 'calm');
 }
 ana.mountModel = mountModel;
+/* 對話視窗標題列的即時 3D 模型 */
+ana.mountStage = () => {
+  const want3d = (EC.S.bot?.render || '3d') === '3d', old = $('#anaStageCv'), im = $('#anaStageImg');
+  if (EC.anaStage) { EC.anaStage.destroy(); EC.anaStage = null; }
+  if (want3d && EC.ana3d) { const n = old.cloneNode(false); old.replaceWith(n); EC.anaStage = EC.ana3d.mount(n, { pixel: 2, pitch: .1 }); if (EC.anaStage) EC.anaStage.set(EC.bot?.state || 'calm'); }
+  $('#anaStageCv').hidden = !EC.anaStage; im.hidden = !!EC.anaStage;
+};
 ana.setState = (s) => {
   if (ana.model) ana.model.set(s);
-  else { const full = ['walk', 'wave', 'project', 'tool'].includes(s); img.src = full ? EC.bot.src(s) : 'img/bot/front.png'; }
+  else { const full = ['walk', 'wave', 'project', 'tool'].includes(s); img.src = full ? EC.bot.sprite(s) : 'img/bot/front.png'; }
   mark.textContent = MARKS[s] || ''; mark.className = 'ana-mark ' + s; dock.dataset.state = s;
 };
 

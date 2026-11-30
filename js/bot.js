@@ -257,13 +257,15 @@ const STATES = { calm: ['calm', 'calm'], smile: ['smile', 'smile'], confused: ['
 EC.ANA_FULL = '亞納蓋尼西'; EC.ANA_GREEK = 'Αναγέννηση';
 const bot = EC.bot = { state: 'calm', name: () => { const n = EC.S.bot?.name; return n && n !== '小智' ? n : 'AnA.'; } };
 EC.BOT_STATES = STATES;
-bot.src = (s, face) => IMG + (face ? 'face_' + STATES[s][1] : STATES[s][0]) + '.png';
+bot.sprite = (s, face) => IMG + (face ? 'face_' + STATES[s][1] : STATES[s][0]) + '.png';
+/* 3D 模式：頭像與縮圖改用 3D 模型快照；2D 模式或不支援 WebGL 時用原始像素圖 */
+bot.src = (s, face) => { if (!STATES[s]) s = 'calm'; if ((EC.S?.bot?.render || '3d') === '3d' && EC.ana3d?.snapshot) { const u = EC.ana3d.snapshot(s, face); if (u) return u; } return bot.sprite(s, face); };
 let revertT = null, lastAct = Date.now();
 bot.set = (s, ms = 0) => {
   if (!STATES[s]) s = 'calm'; bot.state = s;
   document.querySelectorAll('[data-bot]').forEach(img => { const face = img.dataset.bot === 'face'; const src = bot.src(s, face); if (img.getAttribute('src') !== src) img.setAttribute('src', src); img.dataset.state = s; });
   const st = document.getElementById('botStage'); if (st) st.dataset.state = s;
-  EC.ana?.setState(s); EC.anaHero?.set(s);
+  EC.ana?.setState(s); EC.anaHero?.set(s); EC.anaStage?.set(s);
   clearTimeout(revertT); if (ms) revertT = setTimeout(() => bot.set('calm'), ms);
 };
 bot.say = (text, ms = 7000) => {

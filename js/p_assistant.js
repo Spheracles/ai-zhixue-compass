@@ -27,7 +27,7 @@ EC.page('assistant', {
           <p class="tiny muted">${esc(nm)} 可以用滑鼠或手指拖曳到頁面任何位置，位置會記住；鍵盤可用方向鍵移動、Home 回到右下角。</p>
           <label class="switch mt"><input type="checkbox" data-live="botPref" data-k="greet" ${EC.S.bot.greet !== false ? 'checked' : ''}><span>開啟網站時打招呼並提醒待辦</span></label>
           <label class="switch"><input type="checkbox" data-live="botPref" data-k="idleSleep" ${EC.S.bot.idleSleep !== false ? 'checked' : ''}><span>閒置 3 分鐘後進入放鬆模式</span></label>
-          <details class="mt"><summary class="small b">2D 原始像素圖</summary><div class="bot-gallery">${GALLERY.map(([k, l]) => `<button type="button" data-act="botPose" data-k="${k}" title="${l}"><img src="${EC.bot.src(k)}" alt="" loading="lazy"><span>${l}</span></button>`).join('')}</div><p class="tiny muted mt">三視圖</p><div class="bot-gallery views">${[['front', '正面'], ['side', '側面'], ['back', '背面']].map(([k, l]) => `<figure><img src="img/bot/${k}.png" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('')}</div></details>
+          <details class="mt"><summary class="small b">表情與動作一覽</summary><div class="bot-gallery">${GALLERY.map(([k, l]) => `<button type="button" data-act="botPose" data-k="${k}" title="${l}"><img src="${EC.bot.src(k)}" alt="" loading="lazy"><span>${l}</span></button>`).join('')}</div><p class="tiny muted mt">原始 2D 三視圖（設計參考）</p><div class="bot-gallery views">${[['front', '正面'], ['side', '側面'], ['back', '背面']].map(([k, l]) => `<figure><img src="img/bot/${k}.png" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('')}</div></details>
         </div>
         <div class="stack">
           <div class="grid g3 gx">${[['help', '問使用方法', '用一般句子問功能在哪、怎麼操作，助理會回答並帶您前往。'], ['agent', '代為執行', '記錄學生狀況、調整難度、產生教案、執行分析，確認後由助理完成。'], ['routine', '自動化排程', '一句話建立每天、每週、課前或事件後自動執行的工作。']].map(([k, t, d]) => `<div class="card">${V.ch({ help: 'help', agent: 'wand', routine: 'clock' }[k], t)}<p class="small muted">${d}</p><div class="stack" style="gap:6px">${EXAMPLES[k].map(x => `<button class="btn sm ghost ask" data-act="botAsk" data-q="${esc(x)}">「${esc(x)}」</button>`).join('')}</div></div>`).join('')}</div>
@@ -71,7 +71,7 @@ EC.page('assistant', {
   lives: {
     rtToggle: el => { const r = EC.S.routines.find(x => x.id === el.dataset.id); r.enabled = el.checked; r.updatedAt = nowISO(); EC.markDirty(); EC.render(); },
     botPref: el => { EC.S.bot[el.dataset.k] = el.checked; EC.markDirty(); },
-    botRender: el => { EC.S.bot.render = el.value; EC.markDirty(); EC.ana?.mountModel(); EC.render(); },
+    botRender: el => { EC.S.bot.render = el.value; EC.markDirty(); EC.ana?.mountModel(); EC.ana?.mountStage(); EC.render(); EC.renderChat?.(); EC.bot.set(EC.bot.state); },
   },
 });
 

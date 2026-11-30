@@ -353,6 +353,7 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 .assist>header{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 6px;background:linear-gradient(90deg,#0D2131,#1B3B56);color:#fff}
 .bot-stage{width:64px;height:72px;flex:none;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 60%,rgb(124 196 255/.28),transparent 68%);border-radius:12px}
 .bot-stage img{max-width:64px;max-height:72px;object-fit:contain;animation:botBob 3.2s ease-in-out infinite}
+.bot-stage canvas{width:60px;height:80px;image-rendering:pixelated}
 .bot-stage[data-state=wave] img,.bot-stage[data-state=happy] img,.bot-stage[data-state=surprise] img{animation:botPop .3s ease-out}
 .assist-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.assist-title .tiny{color:#C9D6E2}.assist-title .badge{align-self:flex-start;margin-top:3px}
 .assist>header .iconbtn{background:transparent;border-color:rgb(255 255 255/.25);color:#fff;width:36px;height:36px;flex:none}
@@ -391,14 +392,14 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 @media print{.topbar,.side,.ana,.assist,.toasts,.no-print{display:none!important}.main{margin:0;padding:0}body{background:#fff;color:#000}.card{box-shadow:none}}
 
 /* 小智 — 對話頭像、助理頁面、學生個別紀錄 */
-.msg.bot{margin-left:34px}.msg-av{position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:50%;background:#FFF8EC;border:1px solid var(--line);object-fit:contain;padding:1px}
+.msg.bot{margin-left:34px}.msg-av{image-rendering:pixelated;position:absolute;left:-36px;top:0;width:30px;height:30px;border-radius:50%;background:#FFF8EC;border:1px solid var(--line);object-fit:contain;padding:1px}
 .bot-hero{text-align:center}.bot-hero .field,.bot-hero .switch,.bot-hero details{text-align:left}
 .bot-hero-img{height:230px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 70%,var(--blue-soft),transparent 70%);border-radius:14px}
 .bot-hero-img img{max-height:220px;max-width:100%;object-fit:contain;animation:botBob 3.4s ease-in-out infinite}
 .bot-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:8px}
 .bot-gallery button{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink)}
 .bot-gallery figure{margin:0;text-align:center;font-size:12px}.bot-gallery.views img{height:96px}
-.bot-gallery button:hover{border-color:var(--gold-solid)}.bot-gallery img{height:64px;max-width:100%;object-fit:contain}
+.bot-gallery button:hover{border-color:var(--gold-solid)}.bot-gallery img{image-rendering:pixelated;height:64px;max-width:100%;object-fit:contain}
 .btn.ask{justify-content:flex-start;text-align:left;white-space:normal;height:auto;line-height:1.4;font-weight:500}
 .stu-tbl select,.stu-tbl input[type=text],.stu-tbl input[type=number]{min-height:34px;padding:4px 6px;font-size:13px}
 .stu-tbl select{min-width:84px}.stu-tbl th[scope=row]{position:sticky;left:0;background:var(--surface);z-index:1}

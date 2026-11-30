@@ -135,10 +135,10 @@ function mount(canvas, opts = {}) {
   m.resize = () => { const px = opts.pixel || 2, r = canvas.getBoundingClientRect(); const w = Math.max(24, Math.round((r.width || canvas.width) / px)), h = Math.max(32, Math.round((r.height || canvas.height) / px)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h); };
   m.destroy = () => { m.alive = false; try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) {} };
   function draw(now) {
-    const t = (now - m.t0) / 1000, k = 0.16;
+    const t = opts.static ? 0 : (now - m.t0) / 1000, k = opts.static ? 1 : 0.16;
     if (m.spin) m.yawT = t * .6;
-    m.yaw += (m.yawT - m.yaw) * k; m.lean += (m.leanT - m.lean) * k; m.lx += (m.lxT - m.lx) * .1; m.ly += (m.lyT - m.ly) * .1; m.walk += (m.walkT - m.walk) * .12;
-    let blink = 0; if (t > m.nextBlink) { m.blinkT = t; m.nextBlink = t + 2.5 + Math.random() * 3.5; } if (m.blinkT >= 0 && t - m.blinkT < .16) blink = Math.sin((t - m.blinkT) / .16 * Math.PI);
+    const k2 = opts.static ? 1 : .1; m.yaw += (m.yawT - m.yaw) * k; m.lean += (m.leanT - m.lean) * k; m.lx += (m.lxT - m.lx) * k2; m.ly += (m.lyT - m.ly) * k2; m.walk += (m.walkT - m.walk) * (opts.static ? 1 : .12);
+    let blink = 0; if (!opts.static && t > m.nextBlink) { m.blinkT = t; m.nextBlink = t + 2.5 + Math.random() * 3.5; } if (m.blinkT >= 0 && t - m.blinkT < .16) blink = Math.sin((t - m.blinkT) / .16 * Math.PI);
     const st = STATE[m.state];
     gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform1f(u.T, reduce ? 0 : t); gl.uniform1f(u.YAW, m.yaw); gl.uniform1f(u.PITCH, m.pitch); gl.uniform1f(u.LEAN, m.lean);
     gl.uniform1f(u.EXPR, st[0]); gl.uniform1f(u.POSE, st[1]); gl.uniform1f(u.WALK, m.walk); gl.uniform1f(u.LX, m.lx); gl.uniform1f(u.LY, m.ly); gl.uniform1f(u.BLINK, blink); gl.uniform1f(u.OUTLINE, m.outline ? 1 : 0);
@@ -150,9 +150,23 @@ function mount(canvas, opts = {}) {
     if (!(typeof document !== 'undefined' && document.hidden) && now - m.last >= 1000 / m.fps - 2) { m.last = now; draw(now); }
     requestAnimationFrame(loop);
   }
+  m.draw = () => draw(performance.now());
   m.resize(); draw(performance.now());
-  if (!reduce) requestAnimationFrame(loop);
+  if (!reduce && !opts.static) requestAnimationFrame(loop);
   return m;
 }
-EC.ana3d = { mount, STATE, EXPRS, POSES, FS, VS };
+/* 靜態快照：給頭像與縮圖使用（共用一個 WebGL 環境，結果快取成圖片網址） */
+const snapCache = {}; let snapM = null, snapCv = null, snapFail = false;
+function snapshot(state, face, yaw) {
+  const key = state + '|' + (face ? 'f' : 'b') + '|' + (yaw || 0); if (snapCache[key]) return snapCache[key];
+  if (snapFail || typeof document === 'undefined') return null;
+  if (!snapM) { snapCv = document.createElement('canvas'); snapCv.width = 96; snapCv.height = 128; snapM = mount(snapCv, { static: true, pixel: 1, pitch: .14 }); if (!snapM) { snapFail = true; return null; } }
+  snapM.set(state); snapM.setYaw(yaw || 0); snapM.look(0, 0); snapM.draw();
+  const out = document.createElement('canvas'), g = out.getContext('2d'); g.imageSmoothingEnabled = false;
+  if (face) { out.width = 120; out.height = 120; g.drawImage(snapCv, 18, 4, 60, 60, 0, 0, 120, 120); }
+  else { out.width = 192; out.height = 256; g.drawImage(snapCv, 0, 0, 96, 128, 0, 0, 192, 256); }
+  try { snapCache[key] = out.toDataURL('image/png'); } catch (e) { snapFail = true; return null; }
+  return snapCache[key];
+}
+EC.ana3d = { mount, snapshot, STATE, EXPRS, POSES, FS, VS };
 })();

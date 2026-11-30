@@ -140,7 +140,7 @@ const renderChat = EC.renderChat = () => {
   log.scrollTop = log.scrollHeight;
 };
 $('#assistSugg').innerHTML = SUGG.map(s => `<button type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('');
-const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); $('#botBubble').hidden = true; $('#anaDock').classList.toggle('open', open); if (open) { EC.ana?.placePanel(); renderChat(); EC.bot.set('wave', 1600); $('#assistText').focus(); } else $('#fab').focus(); };
+const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); $('#botBubble').hidden = true; $('#anaDock').classList.toggle('open', open); if (open) { EC.ana?.placePanel(); if (!EC.anaStage && (EC.S.bot.render || '3d') === '3d') EC.ana?.mountStage(); renderChat(); EC.bot.set('wave', 1600); $('#assistText').focus(); } else $('#fab').focus(); };
 $('#assistPage').onclick = () => { EC.go('assistant'); if (window.innerWidth < 960) openAssist(false); };
 $('#botBubble').onclick = () => openAssist(true);
 $('#assistClose').onclick = () => openAssist(false);
