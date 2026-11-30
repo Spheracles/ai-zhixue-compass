@@ -197,6 +197,7 @@ EC.saveFeedback = async (c, rec, trigger = 'onFeedback') => {
   }
   EC.audit('新增學習回饋', `第 ${f.lessonNo} 堂（${{ manual: '手動', survey: '問卷', import: '匯入', nl: '自然語言' }[rec.source] || rec.source}）`, c.id); EC.markDirty(c.id);
   if (EC.S.settings.automation.autoAnalyze) await EC.runTrigger(c, trigger);
+  if (EC.R) EC.R.fireEvent('onFeedback').then(() => EC.S.routines.some(r => r.when?.type === 'event') && EC.render());
   return f;
 };
 EC.runTrigger = async (c, trigger) => {

@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path').join(__dirname,'..'
 const ctx={console,setTimeout,clearTimeout,Date,Math,JSON,Promise,Intl};
 ctx.window=ctx; ctx.document={addEventListener(){},getElementById(){return null}}; ctx.localStorage={_s:{},getItem(k){return this._s[k]??null},setItem(k,v){this._s[k]=v},removeItem(k){delete this._s[k]}};
 vm.createContext(ctx);
-for(const f of ['core.js','charts.js','engines.js','planner.js','ai.js','demo.js']) vm.runInContext(fs.readFileSync(path+f,'utf8'),ctx,{filename:f});
+for(const f of ['core.js','charts.js','engines.js','students.js','planner.js','ai.js','demo.js']) vm.runInContext(fs.readFileSync(path+f,'utf8'),ctx,{filename:f});
 const EC=ctx.EC; let pass=0,fail=0; const t=(name,cond,info='')=>{ if(cond){pass++;} else {fail++; console.log('FAIL',name,info);} };
 const cfg=EC.DEFAULT_DCFG;
 // rules

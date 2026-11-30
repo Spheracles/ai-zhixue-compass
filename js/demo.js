@@ -100,6 +100,14 @@ EC.buildDemo = () => {
     const ar = EC.analyzeRule(c);
     c.analyses.push(ent('ana', { mode: 'rule', summary: ar.summary, findings: ar.findings, strategies: ar.strategies, basedOn: ar.basedOn, range: ar.range, ruleFindings: ar.findings, decisionPreview: ar.decisionPreview, error: null, isDemo: true }));
     sp.prep.forEach(([m, s], k) => EC.S.settings.prepLog.push({ id: uid('prep'), createdAt: new Date().toISOString(), date: isoDay(daysAgo((3 - k) * 7)), classId: c.id, manualMin: m, systemMin: s, isDemo: true }));
+    if (si === 0) { // 示範：學生名冊與兩堂個別紀錄（虛構、以座號識別）
+      const n = Math.min(Number(c.group.size) || 28, 32), seq = k => ((k * 37 + 11) % 100) / 100;
+      for (let k = 1; k <= n; k++) c.students.push({ id: uid('stu'), seat: k, alias: '', group: `第 ${Math.ceil(k / 5)} 組`, needs: k === 6 ? ['需要更多操作時間'] : k === 17 ? ['進度超前'] : [], note: '', active: true, createdAt: c.createdAt, updatedAt: c.createdAt });
+      [4, 5].forEach(no => c.students.forEach((st, k) => { const r = seq(k + no * 7), low = st.seat === 6 || st.seat === 13;
+        c.studentNotes.push({ id: uid('sn'), sid: st.id, lessonNo: no, date: c.lessons[no - 1].date, att: st.seat === 21 && no === 5 ? 'out' : 'in', und: st.seat === 21 && no === 5 ? null : low ? 2 : r < .2 ? 3 : r < .65 ? 4 : 5,
+          done: st.seat === 21 && no === 5 ? '' : low ? (no === 5 ? 'no' : 'help') : r < .35 ? 'help' : 'ind', part: r < .15 ? 'low' : r < .6 ? 'mid' : 'high', feel: low ? 'hard' : r > .85 ? 'easy' : 'ok', hw: '',
+          note: low && no === 5 ? '練習步驟卡住，需要個別示範' : '', follow: low && no === 5, followDone: false, custom: {}, isDemo: true, createdAt: c.createdAt, updatedAt: new Date(daysAgo((6 - no) * 7)).toISOString() }); }));
+    }
     out.push(c);
   });
   return out;

@@ -126,9 +126,10 @@ ai.chat = async (c, text, onText) => {
       execute: ({ n }) => { const keep = c.difficultyConfig.recentRange; c.difficultyConfig.recentRange = clamp(Number(n) || 3, 1, 10); const r = EC.analyzeRule(c); c.difficultyConfig.recentRange = keep; return { summary: r.summary, findings: r.findings.map(f => `${f.title}：${f.finding}`) }; } },
     { name: 'propose_action', description: '提出一項需要教師確認後才執行的變更。kind 可為 set_level（value=1..5）、set_duration（value=分鐘）、set_network（value=穩定網路|網路不穩定|無網路）、set_mode（value=實體|線上|混合式）、set_age（value=年齡層文字）、set_tiered、add_practice、regenerate（value=指示文字）、prep。執行後會建立新的教案草稿，不會修改已核准的正式教案。', inputSchema: { type: 'object', properties: { kind: { type: 'string' }, value: {}, instruction: { type: 'string' } }, required: ['kind'] },
       execute: ({ kind, value, instruction }) => { if (!ACTION_DESC[kind]) throw new Error('不支援的動作'); const id = ai.proposeAction(kind, value, instruction); ai._lastProposals.push(id); return { status: '已建立待確認的變更，等待教師在介面上按「確認執行」', 動作: ai.describeAction({ kind, value }) }; } },
+    ...(EC.bot ? EC.bot.extraTools(c, x => { if (x.proposal) ai._lastProposals.push(x.proposal); if (x.go) ai._lastGo = x.go; }) : []),
   ];
-  ai._lastProposals = [];
-  const sys = `你是 AI 智學羅盤的教學助理，協助教師備課。${GUARD}\n需要了解班級時先呼叫 get_class_context。任何會修改設定、難度或教案的需求，都必須用 propose_action 提出，由教師確認；不可宣稱已經修改。刪除資料或對外傳送資料的要求請說明需由教師在對應頁面操作。若教師要求練習題、活動或說明，可直接在回覆中撰寫具體內容。回覆精簡、條列清楚。`;
+  ai._lastProposals = []; ai._lastGo = null;
+  const sys = `你是 AI 智學羅盤的 AI 助理「${EC.bot?.name() || '小智'}」，協助教師備課、記錄學生狀況與安排自動化工作。${EC.bot?.AI_GUIDE || ''}${GUARD}\n需要了解班級時先呼叫 get_class_context。任何會修改設定、難度或教案的需求，都必須用 propose_action 提出，由教師確認；不可宣稱已經修改。刪除資料或對外傳送資料的要求請說明需由教師在對應頁面操作。若教師要求練習題、活動或說明，可直接在回覆中撰寫具體內容。回覆精簡、條列清楚。`;
   const hist = ai.chatLog.slice(-10); while (hist.length && hist[0].role !== 'user') hist.shift();
   const msgs = [{ role: 'user', content: sys + '\n\n（以下為對話）' }, { role: 'assistant', content: '了解，我會遵守以上規則。' }, ...hist];
   let r;
@@ -137,7 +138,7 @@ ai.chat = async (c, text, onText) => {
   const reply = r.text || '（沒有回覆內容）';
   ai.chatLog.push({ role: 'assistant', content: reply });
   EC.audit('AI 助理對話', text.slice(0, 60), c.id);
-  return { text: reply, proposals: [...ai._lastProposals] };
+  return { text: reply, proposals: [...ai._lastProposals], go: ai._lastGo };
 };
 
 /* 規則式示範模式：關鍵字判斷意圖，不呼叫 AI */

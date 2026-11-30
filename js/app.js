@@ -8,9 +8,9 @@ const NAV = [
   { k: 'g-class', t: '課堂教學', ic: 'monitor', items: [['lessons', '課堂進度與紀錄']] },
   { k: 'g-ana', t: '學習分析', ic: 'bars', items: [['analysis', 'AI 教學分析中心'], ['outcomes', '教學成效分析中心']] },
   { k: 'g-cls', t: '班級經營', ic: 'users', items: [['classes', '班級管理中心']] },
-  { k: 'g-fb', t: '評量與回饋', ic: 'checksq', items: [['feedback', '學習回饋中心']] },
+  { k: 'g-fb', t: '評量與回饋', ic: 'checksq', items: [['feedback', '學習回饋中心'], ['students', '學生個別狀況']] },
   { k: 'g-res', t: '教材資源庫', ic: 'layers', items: [['courses', '課程管理中心'], ['environment', '教學環境設定']] },
-  { k: 'g-ai', t: 'AI 助教', ic: 'bot', items: [['workflow', '自動化工作流程中心'], ['@assist', 'AI 教學助理']] },
+  { k: 'g-ai', t: 'AI 助教', ic: 'bot', items: [['assistant', 'AI 助理與排程'], ['workflow', '自動化工作流程中心'], ['@assist', '開啟對話視窗']] },
   { k: 'g-set', t: '設定與管理', ic: 'gear', items: [['teacher', '教師設定中心'], ['system', '系統設定中心'], ['wizard', '首次使用引導精靈']] },
 ];
 const navOpen = new Set();
@@ -24,6 +24,7 @@ EC.switchClass = (id) => { if (!id || id === EC.S.activeClassId) return; EC.S.ac
 const notices = () => { const out = []; const c = EC.cls();
   if (c) EC.todos(c).forEach(([lv, t, go]) => out.push({ lv, t: `${c.name}：${t}`, go }));
   EC.liveClasses().filter(x => x.id !== c?.id).forEach(x => { const d = x.plans.filter(p => p.status === 'draft').length; if (d) out.push({ lv: 'warn', t: `${x.name}：${d} 份教案草稿待審核`, go: 'planning', cls: x.id }); });
+  (EC.S.routineLog || []).filter(l => l.alerts && Date.now() - new Date(l.at).getTime() < 864e5).slice(0, 5).forEach(l => out.push({ lv: l.status === 'partial' ? 'bad' : 'warn', t: `排程「${l.name}」（${fmtDT(l.at)}）：${l.alerts} 項需要注意`, go: 'assistant' }));
   return out.slice(0, 20); };
 EC.renderStatus = () => {
   const st = EC.store, el = $('#statusChips'); if (!el) return;
@@ -118,55 +119,72 @@ document.addEventListener('input', onLive); document.addEventListener('change', 
 document.addEventListener('change', e => { const s = e.target; if (s.matches?.('select[data-hascustom]')) { const i = document.querySelector(`[data-custom-for="${s.id}"]`); if (i) { i.hidden = s.value !== '__c'; if (!i.hidden) i.focus(); } } });
 
 /* ---------- AI 教學助理面板 ---------- */
-const SUGG = ['請幫我降低下一堂課的難度', '將今天的課程改為 90 分鐘', '學生對理論課程缺乏興趣，請增加實作活動', '幫我生成適合初學者的練習題', '分析最近五堂課的教學成果', '今天教室沒有網路，請重新安排教案', '幫我把教案改成適合高齡學習者的版本', '將這個課程改為線上授課', '為學習速度不同的學生設計兩套教材', '根據上一堂課的回饋，完成今天的備課'];
+const SUGG = ['你可以幫我做哪些事？', '如何記錄每位學生的狀況？', '3 號今天理解 2 分、需要協助，要追蹤', '每天早上 7 點半提醒我要追蹤的學生', '每週五下午 4 點產生教學週報', '我的排程', '請幫我降低下一堂課的難度', '根據上一堂課的回饋，完成今天的備課', '分析最近五堂課的教學成果', '帶我去學生個別狀況'];
 const chat = EC.chatUI = [];
-const renderChat = () => {
-  const log = $('#assistLog'); log.innerHTML = '';
-  if (!chat.length) { const m = document.createElement('div'); m.className = 'msg bot'; m.textContent = `您好，我是 AI 教學助理。${EC.ai.available('chat') ? '目前使用 Claude AI。' : '目前為「規則式示範模式」：只辨識固定指令，回覆不是即時 AI 分析。'}\n任何會修改設定或教案的指令，都會先請您確認；刪除資料或對外傳送資料請在對應頁面操作。`; log.appendChild(m); }
-  chat.forEach(msg => {
+const renderChat = EC.renderChat = () => {
+  const log = $('#assistLog'); if (!log) return; log.innerHTML = ''; const nm = EC.bot.name();
+  $('#assistName').textContent = `AI 助理 ${nm}`;
+  const add = (msg) => {
     const m = document.createElement('div'); m.className = 'msg ' + msg.who;
-    if (msg.who === 'bot') { const md = document.createElement('span'); md.className = 'mode'; md.textContent = msg.mode === 'ai' ? 'Claude AI' : msg.mode === 'rule' ? '規則式示範模式（非 AI）' : '系統'; m.appendChild(md); }
-    const t = document.createElement('div'); t.textContent = msg.text; if (msg.pending) t.innerHTML = '<span class="spin"></span> ' + esc(msg.text || '思考中…'); m.appendChild(t);
-    (msg.proposals || []).forEach(id => { const a = EC.ai.pending[id]; const box = document.createElement('div'); box.className = 'note gold small'; box.style.marginTop = '8px';
+    if (msg.who === 'bot') { const av = document.createElement('img'); av.className = 'msg-av'; av.alt = ''; av.src = EC.bot.src(msg.face || 'calm', true); m.appendChild(av); const md = document.createElement('span'); md.className = 'mode'; md.textContent = msg.mode === 'ai' ? 'Claude AI' : msg.mode === 'rule' ? '規則式示範模式（非 AI）' : msg.mode === 'help' ? '使用說明' : '系統'; m.appendChild(md); }
+    const t = document.createElement('div'); t.textContent = msg.text; if (msg.pending) t.innerHTML = '<span class="spin"></span> ' + esc(msg.text || `${nm}思考中…`); m.appendChild(t);
+    (msg.proposals || []).forEach(id => { const a = EC.ai.pending[id] || msg.done?.[id]; const box = document.createElement('div'); box.className = 'note gold small'; box.style.marginTop = '8px';
       const d = document.createElement('div'); d.textContent = (a ? '待確認：' + EC.ai.describeAction(a) : '') + (msg.res?.[id] ? '｜' + msg.res[id] : ''); box.appendChild(d);
-      if (a && !msg.res?.[id]) { const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = `<button class="btn sm gold" data-ok="${id}">確認執行</button><button class="btn sm" data-no="${id}">取消</button>`; box.appendChild(acts); }
+      if (EC.ai.pending[id] && !msg.res?.[id]) { const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = `<button class="btn sm gold" data-ok="${id}">確認執行</button><button class="btn sm" data-no="${id}">取消</button>`; box.appendChild(acts); }
       m.appendChild(box); });
-    if (msg.link) { const b = document.createElement('div'); b.className = 'acts'; b.innerHTML = `<button class="btn sm" data-golink="${msg.link}">前往查看</button>`; m.appendChild(b); }
-    log.appendChild(m);
-  });
+    const btns = [...(msg.buttons || []), ...(msg.link ? [{ label: '前往查看', go: msg.link }] : [])];
+    if (btns.length || msg.related?.length) { const b = document.createElement('div'); b.className = 'acts'; b.innerHTML = btns.map(x => `<button class="btn sm" data-golink="${esc(x.go)}">${esc(x.label)}</button>`).join('') + (msg.related || []).map(q => `<button class="btn sm ghost" data-askq="${esc(q)}">${esc(q)}</button>`).join(''); m.appendChild(b); }
+    log.appendChild(m); };
+  if (!chat.length) add({ who: 'bot', mode: 'sys', face: 'smile', text: `您好，我是${nm}！${EC.ai.available('chat') ? '目前使用 Claude AI。' : '目前為「規則式示範模式」：我會辨識固定句型，回覆不是即時 AI 分析。'}\n您可以問我網站怎麼用、請我記錄學生狀況或執行操作，也可以用一句話建立自動化排程。會修改資料的動作都會先請您確認；刪除資料與對外傳送請在對應頁面操作。` });
+  chat.forEach(add);
   log.scrollTop = log.scrollHeight;
 };
 $('#assistSugg').innerHTML = SUGG.map(s => `<button type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('');
-const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); if (open) { renderChat(); $('#assistText').focus(); } else $('#fab').focus(); };
+const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); $('#botBubble').hidden = true; $('#botDock').classList.toggle('open', open); if (open) { renderChat(); EC.bot.set('wave', 1600); $('#assistText').focus(); } else $('#fab').focus(); };
+$('#assistPage').onclick = () => { EC.go('assistant'); if (window.innerWidth < 960) openAssist(false); };
+$('#botBubble').onclick = () => openAssist(true);
 $('#fab').onclick = () => openAssist($('#assist').hidden); $('#assistClose').onclick = () => openAssist(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#assist').hidden && !$('#modalRoot').innerHTML && !$('#popRoot').innerHTML) openAssist(false); });
 $('#assistSugg').addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (b) { $('#assistText').value = b.dataset.sugg; $('#assistText').focus(); } });
 $('#assistText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#assistForm').requestSubmit(); } });
 $('#assistLog').addEventListener('click', async e => {
-  const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), gl = e.target.closest('[data-golink]');
-  if (gl) { EC.ui.planTab = 'plan'; EC.go(gl.dataset.golink); return; }
+  const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), gl = e.target.closest('[data-golink]'), aq = e.target.closest('[data-askq]');
+  if (gl) { if (gl.dataset.golink === 'planning') EC.ui.planTab = 'plan'; EC.bot.set('walk', 1400); EC.go(gl.dataset.golink); if (window.innerWidth < 960) openAssist(false); return; }
+  if (aq) { $('#assistText').value = aq.dataset.askq; $('#assistForm').requestSubmit(); return; }
   const id = ok?.dataset.ok || no?.dataset.no; if (!id) return; const msg = chat.find(m => (m.proposals || []).includes(id)); msg.res = msg.res || {};
   if (no) { msg.res[id] = '已取消'; delete EC.ai.pending[id]; renderChat(); return; }
-  const c = EC.cls(), a = EC.ai.pending[id]; if (!c || !a) return; ok.disabled = true; msg.res[id] = '執行中…'; renderChat();
-  try { const p = await EC.ai.applyAction(c, a); msg.res[id] = '已完成'; EC.ui.planId = p.id; chat.push({ who: 'bot', mode: 'sys', text: `已建立教案草稿「${p.title}」（${p.mode === 'ai' ? 'Claude AI' : '規則式範本'}），難度 Lv.${p.level}、${EC.sumMinutes(p.timeline)} 分鐘。草稿需經您審核才會成為正式教案。`, link: 'planning' }); }
-  catch (err) { msg.res[id] = '失敗：' + (err.message || err); }
+  const c = EC.cls(), a = EC.ai.pending[id]; if (!c || !a) return; ok.disabled = true; msg.res[id] = '執行中…'; msg.done = { ...(msg.done || {}), [id]: a }; EC.bot.set('tool'); renderChat();
+  try { const p = await EC.ai.applyAction(c, a); msg.res[id] = '已完成';
+    if (p && p.timeline) { EC.ui.planId = p.id; chat.push({ who: 'bot', mode: 'sys', face: 'happy', text: `已建立教案草稿「${p.title}」（${p.mode === 'ai' ? 'Claude AI' : '規則式範本'}），難度 Lv.${p.level}、${EC.sumMinutes(p.timeline)} 分鐘。草稿需經您審核才會成為正式教案。`, link: 'planning' }); EC.bot.set('happy', 2600); }
+    else { chat.push({ who: 'bot', mode: 'sys', face: p?.state === 'surprise' ? 'surprise' : 'happy', text: p?.text || '已完成。', buttons: p?.buttons }); EC.bot.set(p?.state || 'happy', 2600); } }
+  catch (err) { msg.res[id] = '失敗：' + (err.message || err); EC.bot.set('confused', 2600); }
   delete EC.ai.pending[id]; renderChat(); EC.render();
 });
 $('#assistForm').addEventListener('submit', async e => {
   e.preventDefault(); const ta = $('#assistText'), text = ta.value.trim(); if (!text) return; ta.value = '';
   chat.push({ who: 'me', text }); const c = EC.cls();
-  if (!c) { chat.push({ who: 'bot', mode: 'sys', text: '請先建立或選擇班級。' }); renderChat(); return; }
-  if (/刪除|清除|移除/.test(text)) { chat.push({ who: 'bot', mode: 'sys', text: '刪除資料屬於需要您親自確認的操作，助理不會代為執行。請到對應頁面（班級管理、學習回饋紀錄、智慧備課中心或系統設定中心）操作，系統會再次請您確認。' }); renderChat(); return; }
-  if (/寄|傳送給|分享給|e-?mail|上傳到/i.test(text)) { chat.push({ who: 'bot', mode: 'sys', text: '系統不會擅自對外傳送資料。若需分享，請自行下載教案或報告檔案後再寄送。' }); renderChat(); return; }
+  const reply = (o) => { chat.push({ who: 'bot', ...o }); renderChat(); EC.bot.set(o.face || 'smile', 2600); if (o.go) setTimeout(() => { EC.bot.set('walk', 1400); EC.go(o.go); if (window.innerWidth < 960) openAssist(false); }, 500); };
+  if (/刪除|清除|移除/.test(text) && !/怎麼|如何/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '刪除資料屬於需要您親自確認的操作，我不會代為執行。請到對應頁面（班級管理、學生個別狀況、學習回饋紀錄、智慧備課中心、AI 助理排程或系統設定中心）操作，系統會再次請您確認。' }); return; }
+  if (/寄|傳送給|分享給|e-?mail|上傳到/i.test(text) && !/怎麼|如何|可以嗎|能不能|會不會/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '系統不會擅自對外傳送資料，Email 通知目前也是保留功能。若需分享，請自行下載教案或報告檔案後再寄送。' }); return; }
+  if (!c) { const r = EC.bot.ruleIntent({ lessons: [], students: [], studentNotes: [] }, text); if (r && !r.proposals.length) { reply({ mode: 'help', face: r.state, text: r.text, buttons: r.buttons, related: r.related, go: r.go }); return; } reply({ mode: 'sys', face: 'confused', text: '請先建立或選擇班級，我才能幫您處理班級相關的事。', buttons: [{ label: '首次使用引導精靈', go: 'wizard' }] }); return; }
   if (EC.ai.available('chat')) {
-    const m = { who: 'bot', mode: 'ai', text: '', pending: true }; chat.push(m); renderChat();
-    try { const r = await EC.ai.chat(c, text, t => { m.text = t; renderChat(); }); m.pending = false; m.text = r.text; m.proposals = r.proposals; }
-    catch (err) { const r = EC.ai.ruleChat(c, text); m.pending = false; m.mode = 'rule'; m.text = `Claude AI 暫時無法使用（${err.message}），以下為規則式示範模式回覆：\n\n${r.text}`; m.proposals = r.proposals; }
-  } else { const r = EC.ai.ruleChat(c, text); chat.push({ who: 'bot', mode: 'rule', text: r.text, proposals: r.proposals }); }
-  renderChat(); EC.renderStatus();
+    const m = { who: 'bot', mode: 'ai', text: '', pending: true, face: 'project' }; chat.push(m); EC.bot.set('project'); renderChat();
+    try { const r = await EC.ai.chat(c, text, t => { m.text = t; renderChat(); }); m.pending = false; m.text = r.text; m.proposals = r.proposals; m.face = r.proposals.length ? 'tool' : 'smile'; EC.bot.set(m.face, 2600);
+      if (r.go) { m.buttons = [{ label: `前往「${EC.PAGE_NAMES[r.go]?.[0] || r.go}」`, go: r.go }]; } }
+    catch (err) { const r = EC.bot.ruleIntent(c, text) || EC.ai.ruleChat(c, text); m.pending = false; m.mode = 'rule'; m.face = 'confused'; m.text = `Claude AI 暫時無法使用（${err.message}），以下為規則式示範模式回覆：\n\n${r.text}`; m.proposals = r.proposals; m.buttons = r.buttons; EC.bot.set('confused', 2600); }
+    renderChat(); EC.renderStatus(); return;
+  }
+  const bi = EC.bot.ruleIntent(c, text);
+  if (bi) { reply({ mode: bi.proposals.length || bi.go ? 'rule' : 'help', face: bi.state, text: bi.text, proposals: bi.proposals, buttons: bi.buttons, related: bi.related, go: bi.go }); return; }
+  const r = EC.ai.ruleChat(c, text), unknown = !r.proposals.length && /^規則式示範模式只能辨識/.test(r.text);
+  reply({ mode: 'rule', face: unknown ? 'confused' : r.proposals.length ? 'tool' : 'project', text: unknown ? `抱歉，這句話我還看不懂。我可以：\n• 回答使用方法（例如「如何建立班級？」）\n• 記錄學生狀況（例如「5 號今天缺席」）\n• 建立排程（例如「每天早上 8 點提醒我輸入回饋」）\n• ${r.text.split('\n').slice(1).map(x => x.replace(/^• /, '')).join('、')}` : r.text, proposals: r.proposals });
+  EC.renderStatus();
 });
 
 /* ---------- 初始化 ---------- */
 EC.loadLocal(); EC.applyTheme(); EC.render();
-EC.initCaps().then(async () => { const r = await EC.loadCloud(); if (r === 'loaded') EC.applyTheme(); EC.render(); if (!$('#assist').hidden) renderChat(); });
+EC.initCaps().then(async () => { const r = await EC.loadCloud(); if (r === 'loaded') EC.applyTheme(); EC.render(); if (!$('#assist').hidden) renderChat();
+  EC.R.start();
+  if (EC.S.bot.greet !== false && EC.S.settings.onboarded !== false) setTimeout(() => { const c = EC.cls(), n = c ? EC.todos(c).length : 0, h = new Date().getHours();
+    EC.bot.set('wave', 2400); EC.bot.say(`${h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}！我是${EC.bot.name()}。${c ? (n ? `「${c.name}」有 ${n} 件待辦，需要幫忙嗎？` : `「${c.name}」目前沒有待辦。`) : '先建立班級，我就能幫上忙。'}`, 8000); }, 900); });
 }
