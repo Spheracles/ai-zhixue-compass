@@ -34,7 +34,7 @@ ana.placePanel = () => {
 function mountModel() {
   const want3d = (EC.S.bot?.render || '3d') === '3d';
   if (ana.model && !want3d) { ana.model.destroy(); ana.model = null; }
-  if (want3d && !ana.model) { const old = $('#anaCanvas'), n = old.cloneNode(false); old.replaceWith(n); ana.model = EC.ana3d?.mount(n, { pixel: innerWidth <= 600 ? 2 : 2.2 }) || null; }
+  if (want3d && !ana.model) { const old = $('#anaCanvas'), n = old.cloneNode(false); old.replaceWith(n); ana.model = EC.ana3d?.mount(n, { fps: 24 }) || null; }
   const cv = $('#anaCanvas'); cv.hidden = !ana.model; img.hidden = !!ana.model; dock.classList.toggle('is3d', !!ana.model);
   ana.setState(EC.bot?.state || 'calm');
 }
@@ -43,7 +43,7 @@ ana.mountModel = mountModel;
 ana.mountStage = () => {
   const want3d = (EC.S.bot?.render || '3d') === '3d', old = $('#anaStageCv'), im = $('#anaStageImg');
   if (EC.anaStage) { EC.anaStage.destroy(); EC.anaStage = null; }
-  if (want3d && EC.ana3d) { const n = old.cloneNode(false); old.replaceWith(n); EC.anaStage = EC.ana3d.mount(n, { pixel: 2, pitch: .1 }); if (EC.anaStage) EC.anaStage.set(EC.bot?.state || 'calm'); }
+  if (want3d && EC.ana3d) { const n = old.cloneNode(false); old.replaceWith(n); EC.anaStage = EC.ana3d.mount(n, { pitch: .1, fps: 24 }); if (EC.anaStage) EC.anaStage.set(EC.bot?.state || 'calm'); }
   $('#anaStageCv').hidden = !EC.anaStage; im.hidden = !!EC.anaStage;
 };
 ana.setState = (s) => {

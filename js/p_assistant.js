@@ -22,7 +22,7 @@ EC.page('assistant', {
           <p class="small muted">${ai ? '由 Claude AI 理解您的問題，並透過網站內建工具查詢、提出操作與排程。' : '目前無法連線 Claude AI，助理以規則辨識固定句型：使用說明、學生紀錄、頁面導覽與排程都可以使用。'}</p>
           <div class="row" style="justify-content:center;gap:4px">${[['calm', '平靜'], ['smile', '微笑'], ['confused', '困惑'], ['surprise', '驚喜'], ['happy', '開心'], ['relax', '放鬆'], ['walk', '走路'], ['wave', '揮手'], ['project', '投影數據'], ['tool', '工具夾']].map(([k, l]) => `<button type="button" class="btn sm ghost" data-act="botPose" data-k="${k}">${l}</button>`).join('')}</div>
           <div class="field mt"><label for="botName">暱稱</label><div class="row nowrap"><input id="botName" type="text" maxlength="10" value="${esc(nm)}"><button class="btn sm" data-act="botRename">更名</button></div></div>
-          <div class="field"><label for="botRender">呈現方式</label><select id="botRender" data-live="botRender"><option value="3d" ${(EC.S.bot.render || '3d') === '3d' ? 'selected' : ''}>3D 模型（像素風，可轉身）</option><option value="2d" ${EC.S.bot.render === '2d' ? 'selected' : ''}>2D 像素圖</option></select></div>
+          <div class="field"><label for="botRender">呈現方式</label><select id="botRender" data-live="botRender"><option value="3d" ${(EC.S.bot.render || '3d') === '3d' ? 'selected' : ''}>3D 模型（概念圖質感，可轉身）</option><option value="2d" ${EC.S.bot.render === '2d' ? 'selected' : ''}>2D 像素圖</option></select></div>
           <div class="row"><button class="btn sm" data-act="botResetPos">${icon('undo')}把 ${esc(nm)} 移回右下角</button></div>
           <p class="tiny muted">${esc(nm)} 可以用滑鼠或手指拖曳到頁面任何位置，位置會記住；鍵盤可用方向鍵移動、Home 回到右下角。</p>
           <label class="switch mt"><input type="checkbox" data-live="botPref" data-k="greet" ${EC.S.bot.greet !== false ? 'checked' : ''}><span>開啟網站時打招呼並提醒待辦</span></label>
@@ -44,7 +44,7 @@ EC.page('assistant', {
   },
   after() {
     const cv = document.getElementById('anaHeroCv'), box = document.getElementById('anaHero'); if (!cv) return;
-    EC.anaHero = (EC.S.bot.render || '3d') === '3d' && EC.ana3d ? EC.ana3d.mount(cv, { pixel: 3, pitch: .18 }) : null;
+    EC.anaHero = (EC.S.bot.render || '3d') === '3d' && EC.ana3d ? EC.ana3d.mount(cv, { pitch: .18 }) : null;
     if (!EC.anaHero) { cv.hidden = true; box.querySelector('.ana-hero-fb').hidden = false; box.querySelector('.hint').hidden = true; return; }
     EC.anaHero.set(EC.bot.state); let d = null, yaw = 0, auto = setInterval(() => { if (!d && EC.anaHero && cv.isConnected) { yaw += .02; EC.anaHero.setYaw(yaw); } else if (!cv.isConnected) clearInterval(auto); }, 50);
     box.addEventListener('pointerdown', e => { d = { x: e.clientX, y0: yaw }; try { box.setPointerCapture(e.pointerId); } catch (er) {} });
