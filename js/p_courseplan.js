@@ -50,7 +50,7 @@ function resultView(cp) {
       <p class="small" style="margin-top:0">${esc(p.overview)}</p>
       <div class="row" style="gap:6px">${[`共 ${p.lessons.length} 堂`, `每堂 ${inp.minutes} 分鐘`, inp.ageGroup, inp.baseline, inp.mode, EC.hasLocale(inp.locale) ? '地域：' + EC.localeLabel(inp.locale) : ''].filter(Boolean).map(t => `<span class="badge">${esc(t)}</span>`).join('')}</div>
       <p class="tiny muted">${esc(cp.note)}｜${EC.fmtDT(cp.updatedAt)}</p>
-      <div class="row mt" style="gap:8px"><button class="btn gold" data-act="cpPptx">${icon('download')}下載完整簡報（PPTX）</button><button class="btn" data-act="cpDocx">${icon('download')}下載 Word</button>
+      <div class="row mt" style="gap:8px"><button class="btn gold" data-act="cpPptx">${icon('download')}下載完整簡報（PPTX）</button><button class="btn" data-act="cpDocx">${icon('download')}下載 Word</button><button class="btn" data-act="cpCardsAll">${icon('layers')}全部教學圖卡（ZIP）</button>
         <label class="switch" style="margin-left:4px"><input type="checkbox" data-live="cpSlides" ${inp.teachingSlides ? 'checked' : ''}><span>簡報加入每堂上課用投影片</span></label></div>
       <div class="row mt" style="gap:8px"><label class="selbox">套用到班級：<select id="cpApplyCls">${EC.liveClasses().map(c => `<option value="${c.id}" ${inp.classId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label><button class="btn sm" data-act="cpApply">${icon('check')}寫入課綱</button>
         <span class="grow"></span><button class="btn sm ghost" data-act="cpDel" style="color:var(--bad)">${icon('trash')}刪除</button></div></div>
@@ -65,7 +65,7 @@ function resultView(cp) {
           ${l.localExample ? `<p class="small"><span class="badge" style="background:#E3F3EA;color:#1D6B47">在地情境</span> ${esc(l.localExample)}</p>` : ''}
           ${inp.tiered ? `<div class="grid g3 gx" style="gap:8px">${[['basic', '基礎組', '#2C7BE5'], ['std', '標準組', '#C6A26A'], ['adv', '挑戰組', '#2E9E6B']].map(([k, t, col]) => `<div class="cp-tier" style="border-left-color:${col}"><b class="small">${t}</b>${g ? `<span class="tiny muted"> 座號 ${g[k].join('、') || '—'}</span>` : ''}<br><span class="small">${esc(l.tiers[k])}</span></div>`).join('')}</div>` : ''}
           <p class="small" style="margin:8px 0 0">檢核：${esc(l.assessment)}｜作業：${esc(l.homework)}${l.materials?.length ? `｜準備：${esc(l.materials.join('、'))}` : ''}</p>
-          <div class="row end"><button class="btn sm" data-act="cpEdit" data-no="${l.no}">${icon('pen')}編輯這堂</button></div></div></details>`).join('')}</div>
+          <div class="row end"><button class="btn sm" data-act="cpCards" data-no="${l.no}">${icon('layers')}教學圖卡</button><button class="btn sm" data-act="cpEdit" data-no="${l.no}">${icon('pen')}編輯這堂</button></div></div></details>`).join('')}</div>
     <div class="grid g2 gx mt" style="align-items:start">
       ${p.localization.length ? `<div class="card">${V.ch('target', '在地化與語言支持')}<ul class="small" style="margin:0;padding-left:1.2em;line-height:1.8">${p.localization.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${p.tiering.length ? `<div class="card">${V.ch('layers', '分層教學')}<ul class="small" style="margin:0;padding-left:1.2em;line-height:1.8">${p.tiering.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${g ? `<p class="tiny muted">目前分組（${esc(cls.name)}）：基礎 ${g.basic.length}、標準 ${g.std.length}、挑戰 ${g.adv.length} 人</p>` : ''}</div>` : ''}
@@ -95,6 +95,12 @@ EC.page('courseplan', {
       EC.applyCoursePlanToClass(cp, c); EC.toast(`已寫入「${c.name}」的課綱`, 'ok'); EC.render(); },
     cpDel: async () => { const cp = cur(); if (!(await EC.confirm('刪除課程規劃', `刪除「${esc(cp.plan.title)}」？`, { okText: '刪除', danger: true }))) return; EC.S.coursePlans = EC.S.coursePlans.filter(x => x !== cp); EC.ui.cpId = null; EC.markDirty(); EC.render(); },
     cpEdit: el => editLesson(cur(), Number(el.dataset.no)),
+    cpCards: el => { const cp = cur(), l = cp.plan.lessons.find(x => x.no === Number(el.dataset.no)); EC.openCards(EC.cardsFromCourseLesson(cp, l), `${cp.plan.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20)}_第${l.no}堂`, `${cp.plan.title}｜第 ${l.no} 堂 ${l.topic}`); },
+    cpCardsAll: async () => { const cp = cur(), done = EC.busy('正在繪製全部教學圖卡…');
+      try { const Z = await EC.loadVendor('zip'), z = new Z(), base = cp.plan.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20);
+        for (const l of cp.plan.lessons) { const specs = EC.cardsFromCourseLesson(cp, l); for (let i = 0; i < specs.length; i++) { const cv = await EC.renderCard(specs[i], i, specs.length, `${cp.plan.title}｜第 ${l.no} 堂 ${l.topic}`); z.file(`第${String(l.no).padStart(2, '0')}堂/${String(i + 1).padStart(2, '0')}_${specs[i].label}.png`, await new Promise(r => cv.toBlob(r, 'image/png'))); } }
+        await EC.download(`${base}_全部教學圖卡.zip`, await z.generateAsync({ type: 'blob', mimeType: 'application/zip' }), '教學圖卡'); }
+      catch (e) { EC.toast('圖卡產生失敗：' + e.message, 'bad'); } finally { done(); } },
   },
   lives: {
     cpPick: el => { EC.ui.cpId = el.value || null; const cp = cur(); if (cp) EC.ui.cpInput = EC.clone(cp.input); EC.render(); },

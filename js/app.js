@@ -135,7 +135,7 @@ const renderChat = EC.renderChat = () => {
       if (EC.ai.pending[id] && !msg.res?.[id]) { const acts = document.createElement('div'); acts.className = 'acts'; acts.innerHTML = `<button class="btn sm gold" data-ok="${id}">確認執行</button><button class="btn sm" data-no="${id}">取消</button>`; box.appendChild(acts); }
       m.appendChild(box); });
     const btns = [...(msg.buttons || []), ...(msg.link ? [{ label: '前往查看', go: msg.link }] : [])];
-    if (btns.length || msg.related?.length) { const b = document.createElement('div'); b.className = 'acts'; b.innerHTML = btns.map(x => `<button class="btn sm" data-golink="${esc(x.go)}">${esc(x.label)}</button>`).join('') + (msg.related || []).map(q => `<button class="btn sm ghost" data-askq="${esc(q)}">${esc(q)}</button>`).join(''); m.appendChild(b); }
+    if (btns.length || msg.related?.length) { const b = document.createElement('div'); b.className = 'acts'; b.innerHTML = btns.map(x => x.quick ? `<button class="btn sm gold" data-quick="${esc(x.quick)}">${esc(x.label)}</button>` : `<button class="btn sm" data-golink="${esc(x.go)}">${esc(x.label)}</button>`).join('') + (msg.related || []).map(q => `<button class="btn sm ghost" data-askq="${esc(q)}">${esc(q)}</button>`).join(''); m.appendChild(b); }
     log.appendChild(m); };
   if (!chat.length) add({ who: 'bot', mode: 'sys', face: 'smile', text: `您好，我是${EC.ANA_FULL}（${EC.ANA_GREEK}），叫我 ${nm} 就好！${EC.ai.available('chat') ? '目前使用 Claude AI。' : '目前為「規則式示範模式」：我會辨識固定句型，回覆不是即時 AI 分析。'}\n您可以問我網站怎麼用、請我記錄學生狀況或執行操作，也可以用一句話建立自動化排程。會修改資料的動作都會先請您確認；刪除資料與對外傳送請在對應頁面操作。` });
   chat.forEach(add);
@@ -153,6 +153,7 @@ $('#assistLog').addEventListener('click', async e => {
   const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), gl = e.target.closest('[data-golink]'), aq = e.target.closest('[data-askq]');
   if (gl) { if (gl.dataset.golink === 'planning') EC.ui.planTab = 'plan'; EC.bot.set('walk', 1400); EC.go(gl.dataset.golink); if (window.innerWidth < 960) openAssist(false); return; }
   if (aq) { $('#assistText').value = aq.dataset.askq; $('#assistForm').requestSubmit(); return; }
+  const qk = e.target.closest('[data-quick]'); if (qk) { EC.quick?.[qk.dataset.quick]?.(); return; }
   const id = ok?.dataset.ok || no?.dataset.no; if (!id) return; const msg = chat.find(m => (m.proposals || []).includes(id)); msg.res = msg.res || {};
   if (no) { msg.res[id] = '已取消'; delete EC.ai.pending[id]; renderChat(); return; }
   const c = EC.cls(), a = EC.ai.pending[id]; if (!c || !a) return; ok.disabled = true; msg.res[id] = '執行中…'; msg.done = { ...(msg.done || {}), [id]: a }; EC.bot.set('tool'); renderChat();
@@ -169,6 +170,7 @@ $('#assistForm').addEventListener('submit', async e => {
   if (/刪除|清除|移除/.test(text) && !/怎麼|如何/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '刪除資料屬於需要您親自確認的操作，我不會代為執行。請到對應頁面（班級管理、學生個別狀況、學習回饋紀錄、智慧備課中心、AI 助理排程或系統設定中心）操作，系統會再次請您確認。' }); return; }
   if (/寄|傳送給|分享給|e-?mail|上傳到/i.test(text) && !/怎麼|如何|可以嗎|能不能|會不會/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '系統不會擅自對外傳送資料，Email 通知目前也是保留功能。若需分享，請自行下載教案或報告檔案後再寄送。' }); return; }
   if (!c) { const r = EC.bot.ruleIntent({ lessons: [], students: [], studentNotes: [] }, text); if (r && !r.proposals.length) { reply({ mode: 'help', face: r.state, text: r.text, buttons: r.buttons, related: r.related, go: r.go }); return; } reply({ mode: 'sys', face: 'confused', text: '請先建立或選擇班級，我才能幫您處理班級相關的事。', buttons: [{ label: '首次使用引導精靈', go: 'wizard' }] }); return; }
+  const dli = EC.bot.downloadIntent(c, text); if (dli) { reply({ mode: 'sys', face: dli.state, text: dli.text, buttons: dli.buttons }); return; }
   if (EC.ai.available('chat')) {
     const m = { who: 'bot', mode: 'ai', text: '', pending: true, face: 'project' }; chat.push(m); EC.bot.set('project'); renderChat();
     try { const r = await EC.ai.chat(c, text, t => { m.text = t; renderChat(); }); m.pending = false; m.text = r.text; m.proposals = r.proposals; m.face = r.proposals.length ? 'tool' : 'smile'; EC.bot.set(m.face, 2600);

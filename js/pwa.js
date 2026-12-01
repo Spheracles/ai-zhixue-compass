@@ -3,6 +3,7 @@
   'use strict';
   const EC = window.EC, $ = s => document.querySelector(s);
   const supported = 'serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol) && window.self === window.top;
+  if (!supported && window.self !== window.top) { const b = document.getElementById('pwaInstall'); if (b) b.hidden = true; } // 嵌入其他頁面（例如 Claude）時無法安裝，隱藏入口
   let reg, promptEvent, offlineReady = false, otherTabUpdate = false, error = '', checking = false, refreshing = false, persistText = '', cacheInfo = null, cacheProbe = 0;
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

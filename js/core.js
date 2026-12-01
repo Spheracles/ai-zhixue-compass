@@ -233,7 +233,11 @@ EC.copyText = async (text) => {
 };
 
 /* 下載：優先使用平台 downloads 能力；不可用時提供可複製的內容 */
+/* 依副檔名標示正確檔案類型：PptxGenJS 與 JSZip 產生的 Blob 預設是 application/zip，iPhone／iPad 會把 .pptx 當成壓縮檔自動解開成資料夾 */
+EC.MIME = { pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip: 'application/zip', png: 'image/png', pdf: 'application/pdf', html: 'text/html;charset=utf-8', md: 'text/markdown;charset=utf-8', csv: 'text/csv;charset=utf-8', json: 'application/json;charset=utf-8', txt: 'text/plain;charset=utf-8' };
 EC.download = async (filename, data, label = '檔案') => {
+  const ext = String(filename).split('.').pop().toLowerCase(), mime = EC.MIME[ext];
+  if (mime && data instanceof Blob && data.type !== mime) data = new Blob([data], { type: mime });
   const dl = EC.cap.downloads;
   if (dl) {
     try { await dl.save({ filename, data }); EC.toast(`已提供下載：${filename}`, 'ok'); EC.audit('匯出檔案', filename); EC.markDirty(); return true; }
@@ -243,7 +247,7 @@ EC.download = async (filename, data, label = '檔案') => {
     }
   }
   try { // 一般瀏覽器（例如 GitHub Pages）：直接下載
-    const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/octet-stream' });
+    const blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'application/octet-stream' });
     const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     EC.toast(`已開始下載：${filename}`, 'ok'); EC.audit('匯出檔案', filename); EC.markDirty();
     if (typeof data !== 'string' || !(window.self !== window.top)) return true;

@@ -46,6 +46,10 @@ EC.HELP_KB = [
     a: '在「班級管理中心 › 編輯班級」的「地域與學生背景」填寫地區類型、地區名稱、主要語言、語言需求、在地生活情境與在地例子。產生教案與課程規劃時，會用這些在地例子設計舉例與作業，有語言需求時加入語言支持策略。請只填寫您實際了解的情況，系統不會自行推論地區或族群特性。' },
   { id: 'compare', k: ['比較', '跨班', '各班', '哪一班', '不同班'], q: '可以比較不同班級或地區的學習狀況嗎？', go: 'compare',
     a: '可以。「學習分析 › 跨班級比較」會依地區類型列出各班近 3 堂平均理解、趨勢、覺得太難比例、目前難度與最困難的單元，並找出多個班級共同偏難的單元。比較僅供參考，不代表班級或地區的優劣。' },
+  { id: 'pptxfolder', k: ['資料夾', 'xml', '_rels', 'docprops', '打不開', '解壓縮', '壓縮檔', '下載的東西', '下載的檔案', '這是什麼'], q: '下載的簡報變成一個資料夾，裡面都是 xml，要做什麼？', go: 'planning',
+    a: '那是 PowerPoint 簡報（.pptx）被 iPhone／iPad 當成壓縮檔自動解開後的內部零件，本身不能直接使用，可以刪除。網站已修正這個問題，請重新下載：在「智慧備課中心」按「下載簡報」，取得的 .pptx 檔可以用 Keynote、PowerPoint 或 Google 簡報開啟。想要圖片版，可以按「教學圖卡」下載 PNG 圖片。' },
+  { id: 'cards', k: ['圖卡', '字卡', '教學卡', '圖片', 'png', '列印', '印出來'], q: '可以下載教學圖卡嗎？', go: 'planning',
+    a: '可以。在「智慧備課中心」選好教案後按「教學圖卡」，會把這堂課做成 8–9 張 1080×1350 的圖片：主題、學習目標、課堂流程、重點整理、基礎／標準／挑戰任務、隨堂檢核與課後作業。可以單張下載、全部打包成 ZIP，或下載列印用網頁（每頁 2 張）。課程規劃中心每一堂也有「教學圖卡」按鈕，還能一次下載整門課的圖卡。' },
   { id: 'course', k: ['課程', '課綱', '單元', '學習目標', '版本'], q: '如何設定課程與單元？', go: 'courses',
     a: '在「教材資源庫 › 課程管理中心」設定課程名稱、總堂數、課綱（每行一堂，可用「主題｜目標」格式）、單元與驗收標準，並可保存課程版本。' },
   { id: 'env', k: ['環境', '網路', '設備', '線上', '實體', '課程時間', '分鐘'], q: '教學環境要怎麼設定？', go: 'environment',
@@ -328,6 +332,19 @@ bot.parseStudentNote = (c, t) => {
   if (!Object.keys(f).length) return null;
   const lm = t.match(/第\s*(\d{1,3})\s*堂/); const done = c.lessons.filter(l => l.status === 'done').map(l => l.no);
   return { seat, lessonNo: lm ? Number(lm[1]) : done.length ? Math.max(...done) : 1, fields: f };
+};
+
+/* 下載簡報或教學圖卡：回覆可直接點擊下載的按鈕（下載必須由使用者點擊觸發） */
+bot.downloadIntent = (c, t) => {
+  if (!/(簡報|ppt|投影片|圖卡|字卡|講義圖)/i.test(t) || !/(下載|給我|產生|做|製作|要|匯出|印|生成)/.test(t) || /怎麼|如何|為什麼|資料夾|xml|打不開/i.test(t)) return null;
+  const p = c?.plans?.[0], cards = /圖卡|字卡|講義圖/.test(t);
+  if (p) return { text: `「${c.name}」${p.title}的教案已經準備好（${p.status === 'approved' ? '已核准' : '草稿，正式使用前請審核'}）。點下面的按鈕就能直接下載${cards ? '教學圖卡' : '簡報'}：`, state: 'tool',
+    buttons: [cards ? { label: '開啟教學圖卡', quick: 'cards' } : { label: '下載簡報（PPTX）', quick: 'slides' }, cards ? { label: '下載簡報（PPTX）', quick: 'slides' } : { label: '開啟教學圖卡', quick: 'cards' }, { label: '規劃整門課的簡報', go: 'courseplan' }] };
+  return { text: c ? `「${c.name}」還沒有教案。可以先產生一堂課的教案，或用課程規劃中心規劃整門課，兩者都能下載簡報和教學圖卡。` : '請先建立或選擇班級。', state: 'confused', buttons: [{ label: '到智慧備課中心產生教案', go: 'planning' }, { label: '規劃整門課', go: 'courseplan' }] };
+};
+EC.quick = {
+  slides: async () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; const done = EC.busy('產生 PowerPoint 中…'); try { await EC.download(`簡報_${c.code || 'class'}_第${p.lessonNo}堂.pptx`, await EC.exportPPTX(p, c), '簡報'); } catch (e) { EC.toast('PPTX 匯出失敗：' + e.message, 'bad'); } finally { done(); } },
+  cards: () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; EC.openCards(EC.cardsFromPlan(p, c), `${c.code || 'class'}_第${p.lessonNo}堂`, `${c.course.name || '課程'}｜${c.name}｜${p.title}`); },
 };
 
 /* 規則式意圖（在 AI 與既有規則式指令之前先處理） */
