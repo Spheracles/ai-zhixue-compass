@@ -1,7 +1,7 @@
 /* AI 智學羅盤 — 學生個別狀況（教師逐堂手動輸入、名冊、追蹤、自訂欄位） */
 {
 const EC = window.EC, V = EC.V, { esc, icon, isNum, round, clamp, nowISO, uid } = EC;
-const TABS = [['quick', '逐堂快速紀錄', 'pen'], ['roster', '學生名冊', 'users'], ['track', '個別追蹤', 'target'], ['fields', '欄位設定', 'gear']];
+const TABS = [['quick', '逐堂快速紀錄', 'pen'], ['roster', '學生名冊', 'users'], ['track', '個別追蹤', 'target'], ['tiers', '分層分組', 'layers'], ['fields', '欄位設定', 'gear']];
 const FIX = ['att', 'und', 'done', 'part', 'feel', 'hw'];
 const lessonNo = c => EC.ui.stuLesson || (() => { const done = c.lessons.filter(l => l.status === 'done').map(l => l.no); return done.length ? Math.max(...done) : 1; })();
 const sel = (f, v, sid, extra = '') => `<select data-sf="${f}" data-sid="${sid}" aria-label="${EC.SN[f].label}" ${extra}><option value="">—</option>${EC.SN[f].opts.map(([k, l]) => `<option value="${k}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(f === 'und' ? String(k) : l)}</option>`).join('')}</select>`;
@@ -49,6 +49,29 @@ function trackTab(c) {
     <p class="tiny muted mt">提示條件：連續兩堂理解 ≤ 2 分、近 3 堂 2 堂以上未完成練習、2 次未繳作業或 2 次缺席。系統不做任何心理、醫療或特教判斷。</p></div></div>`;
 }
 
+/* 分層分組：依個別紀錄建議，教師可調整後確認 */
+function tierDraft(c, fresh) {
+  const d = EC.ui.tierDraft;
+  if (!fresh && d && d.cid === c.id) return d;
+  const recent = (d && d.cid === c.id && d.recent) || c.tiering?.recent || 3, sug = EC.suggestTiers(c, recent), map = {}, scores = {}, flags = {};
+  Object.entries(sug.groups).forEach(([k, arr]) => arr.forEach(x => { map[x.sid] = k; scores[x.sid] = x.score; flags[x.sid] = x.flags; }));
+  sug.unknown.forEach(x => { map[x.sid] = ''; });
+  if (!fresh && c.tiering?.confirmed) Object.entries(c.tiering.groups).forEach(([k, ids]) => ids.forEach(id => { if (id in map) map[id] = k; }));
+  return (EC.ui.tierDraft = { cid: c.id, recent, map, scores, flags, at: nowISO() });
+}
+function tiersTab(c) {
+  const st = EC.activeStudents(c); if (!st.length) return rosterSetup(c);
+  const d = tierDraft(c), T = c.tiering, cols = [['basic', '#2C7BE5'], ['std', '#C6A26A'], ['adv', '#2E9E6B']];
+  const row = s => `<li style="padding:6px 0"><span style="flex:1"><b>${esc(EC.stuName(s))}</b>${isNum(d.scores[s.id]) ? ` <span class="tiny muted">分數 ${d.scores[s.id]}</span>` : ' <span class="tiny muted">無紀錄</span>'}${d.flags[s.id]?.length ? `<br><span class="tiny" style="color:var(--bad)">${esc(d.flags[s.id][0])}</span>` : ''}</span>
+    <label class="vh" for="tier-${s.id}">${esc(EC.stuName(s))} 的組別</label><select id="tier-${s.id}" data-live="tierMove" data-sid="${s.id}" style="min-height:34px;padding:2px 6px;font-size:13px"><option value="">不分組</option>${Object.entries(EC.TIERS).map(([k, l]) => `<option value="${k}" ${d.map[s.id] === k ? 'selected' : ''}>${l}</option>`).join('')}</select></li>`;
+  return `<div class="card">${V.ch('layers', '依個別紀錄分層分組', T?.confirmed ? `（已於 ${EC.fmtDT(T.confirmedAt)} 確認）` : '（尚未確認）', `<div class="row nowrap"><label class="selbox">依最近<select data-live="tierRecent">${[2, 3, 4, 5].map(n => `<option ${n === d.recent ? 'selected' : ''}>${n}</option>`).join('')}</select>堂</label><button class="btn sm" data-act="tierSuggest">${icon('spark')}重新建議</button></div>`)}
+    <p class="small muted" style="margin-top:0">分數＝理解程度（1–5 分換算成 0–100）與練習完成（獨立 100、協助後 60、未完成 10）的平均，覺得太難的堂次扣分。低於 ${EC.TIER_RULE.lo} 分建議基礎組、${EC.TIER_RULE.hi} 分以上建議挑戰組；有「建議關注」提示的學生列入基礎組並安排補救。這只是建議，請依您的觀察調整。</p>
+    <div class="grid g3 gx" style="align-items:start">${cols.map(([k, col]) => { const list = st.filter(s => d.map[s.id] === k); return `<div class="card" style="border-top:4px solid ${col};padding:12px 14px"><h3 style="margin:0 0 4px;font-size:16px">${EC.TIERS[k]} <span class="badge">${list.length} 人</span></h3><ul class="list">${list.map(row).join('') || '<li class="tiny muted">（無）</li>'}</ul></div>`; }).join('')}</div>
+    ${st.some(s => !d.map[s.id]) ? `<details class="mt"><summary class="small b">未分組（${st.filter(s => !d.map[s.id]).length} 人，多為尚無紀錄）</summary><ul class="list">${st.filter(s => !d.map[s.id]).map(row).join('')}</ul></details>` : ''}
+    <div class="row between mt"><span class="small muted">${T?.confirmed ? '確認後產生的教案會標示各組座號，並為建議關注的學生加入補救步驟。' : '確認後，下一次產生教案時會套用分組。'}</span>
+    <div class="row">${T?.confirmed ? `<button class="btn" data-act="tierClear">${icon('x')}取消分組</button>` : ''}<button class="btn gold" data-act="tierConfirm">${icon('check')}確認分組並套用到教案</button></div></div></div>`;
+}
+
 function fieldsTab(c) {
   return `<div class="grid g2 gx" style="align-items:start"><div class="card">${V.ch('gear', '紀錄欄位')}
     <p class="small">內建欄位：${FIX.map(f => `<span class="chip" style="padding-right:11px">${EC.SN[f].label}</span>`).join(' ')} <span class="chip" style="padding-right:11px">個別備註</span> <span class="chip" style="padding-right:11px">需追蹤</span></p>
@@ -74,10 +97,17 @@ EC.page('students', {
         { icon: 'checksq', label: '獨立完成練習', val: isNum(ag.rec.independent) ? ag.rec.independent : '<small>—</small>', unit: isNum(ag.rec.independent) ? '%' : '' },
         { icon: 'flag', label: '待追蹤', val: sm.followOpen.length, unit: '人', color: sm.followOpen.length ? 'warn' : '' },
         { icon: 'alert', label: '建議關注', val: sm.flagged.length, unit: '人', color: sm.flagged.length ? 'bad' : '' }]) +
-      `<div class="mt">${V.tabbar(TABS, tab, 'stuTab')}</div><div class="mt">${{ quick: quickTab, roster: rosterTab, track: trackTab, fields: fieldsTab }[tab](c)}</div>`;
+      `<div class="mt">${V.tabbar(TABS, tab, 'stuTab')}</div><div class="mt">${{ quick: quickTab, roster: rosterTab, track: trackTab, tiers: tiersTab, fields: fieldsTab }[tab](c)}</div>`;
   },
   acts: {
     stuTab: el => { EC.ui.stuTab = el.dataset.tab; EC.render(); },
+    tierSuggest: () => { tierDraft(EC.cls(), true); EC.toast('已依最新個別紀錄重新建議分組'); EC.render(); },
+    tierConfirm: () => { const c = EC.cls(), d = tierDraft(c), groups = { basic: [], std: [], adv: [] };
+      Object.entries(d.map).forEach(([sid, k]) => { if (groups[k]) groups[k].push(sid); });
+      if (!groups.basic.length && !groups.std.length && !groups.adv.length) { EC.toast('目前沒有任何學生被分組', 'bad'); return; }
+      c.tiering = { confirmed: true, confirmedAt: nowISO(), recent: d.recent, groups }; EC.audit('確認分層分組', `基礎 ${groups.basic.length}、標準 ${groups.std.length}、挑戰 ${groups.adv.length}`, c.id); EC.markDirty(c.id);
+      EC.toast('已確認分組，下一次產生的教案會套用', 'ok'); EC.bot?.react('happy', '分組好了！產生教案時我會幫各組安排不同任務。'); EC.render(); },
+    tierClear: async () => { const c = EC.cls(); if (!(await EC.confirm('取消分組', '取消後，新產生的教案不再標示分組座號。已產生的教案不受影響。', { okText: '取消分組' }))) return; c.tiering = null; EC.ui.tierDraft = null; EC.markDirty(c.id); EC.render(); },
     stuLessonStep: el => { const c = EC.cls(); collect(c, false); EC.ui.stuLesson = clamp(lessonNo(c) + Number(el.dataset.d), 1, 500); EC.render(); },
     stuBulk: () => bulkAdd(document.getElementById('seatRange').value),
     stuBulkModal: () => EC.modal({ title: '依座號批次新增', body: `<div class="field"><label for="bulkR">座號範圍</label><input id="bulkR" type="text" placeholder="例如 1-30 或 1-28,30"><span class="help">已存在的座號會略過。</span></div>`, foot: '<button class="btn gold" data-s>新增</button>', onMount: m => { m.querySelector('[data-s]').onclick = () => { const v = m.querySelector('#bulkR').value; EC.closeModal(); bulkAdd(v); }; } }),
@@ -108,7 +138,10 @@ EC.page('students', {
       [...c.studentNotes].sort((a, b) => a.lessonNo - b.lessonNo).forEach(n => { const s = c.students.find(x => x.id === n.sid); if (!s) return; rows.push([s.seat, s.alias, n.lessonNo, n.date, ...FIX.map(f => f === 'und' ? (n.und ?? '') : EC.snLabel(f, n[f])), ...F.map(f => n.custom?.[f.id] ?? ''), n.note, n.follow ? '是' : '', n.followDone ? '是' : '']); });
       EC.download(`學生個別紀錄_${c.code || 'class'}_${EC.isoDay()}.csv`, EC.toCSV(rows), '個別紀錄 CSV'); },
   },
-  lives: { stuLesson: el => { const c = EC.cls(); collect(c, false); EC.ui.stuLesson = clamp(Number(el.value) || 1, 1, 500); EC.render(); document.getElementById('stuLesson')?.focus(); } },
+  lives: {
+    tierMove: el => { const d = tierDraft(EC.cls()); d.map[el.dataset.sid] = el.value; EC.render(); },
+    tierRecent: el => { const d = tierDraft(EC.cls()); d.recent = Number(el.value); tierDraft(EC.cls(), true); EC.render(); },
+    stuLesson: el => { const c = EC.cls(); collect(c, false); EC.ui.stuLesson = clamp(Number(el.value) || 1, 1, 500); EC.render(); document.getElementById('stuLesson')?.focus(); } },
 });
 
 /* 讀取表格並寫入（silent=false 時切換堂次前自動保存已輸入內容） */

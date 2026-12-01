@@ -274,14 +274,15 @@ V.classModal = (c) => {
   EC.modal({ title: isNew ? '新增班級' : `編輯班級：${c.name}`, wide: true,
     body: `<div class="form three"><div class="field"><label for="cmName" class="req">班級名稱</label><input id="cmName" type="text" value="${esc(isNew ? '' : base.name)}"></div><div class="field"><label for="cmCourse">課程名稱</label><input id="cmCourse" type="text" value="${esc(base.course.name)}"></div><div class="field"><label for="cmSem">學期</label><input id="cmSem" type="text" value="${esc(base.semester)}"></div>
       <div class="field"><label for="cmDomain">科目領域</label><input id="cmDomain" type="text" value="${esc(base.course.domain)}" placeholder="例如：數學"></div><div class="field c2"><span class="lab">班級標籤</span>${V.chipsInput('cmTags', base.tags)}</div></div>
-      <h3 style="margin:16px 0 10px">學生群體設定（僅班級層級資料）</h3><div id="cmGroup">${V.form(EC.FIELDS.group, base.group, 'cm')}</div>${isNew && cur ? '<p class="note small mt">新班級會先沿用目前班級的教學方式與環境設定，建立後可再修改。</p>' : ''}`,
+      <h3 style="margin:16px 0 10px">學生群體設定（僅班級層級資料）</h3><div id="cmGroup">${V.form(EC.FIELDS.group, base.group, 'cm')}</div>
+      <h3 style="margin:16px 0 4px">地域與學生背景</h3><p class="small muted" style="margin:0 0 10px">教案與課程規劃會用這些資訊選擇在地例子與語言支持方式。請只填寫您實際了解的情況，避免以地區或族群做概括描述。</p><div id="cmLocale">${V.form(EC.LOCALE_FIELDS, base.locale || {}, 'cl')}</div>${isNew && cur ? '<p class="note small mt">新班級會先沿用目前班級的教學方式與環境設定，建立後可再修改。</p>' : ''}`,
     foot: `<button class="btn" data-close2>取消</button><button class="btn gold" data-save>${isNew ? '建立班級' : '儲存'}</button>`,
     onMount: m => {
       m.querySelector('[data-close2]').onclick = EC.closeModal;
       m.querySelector('[data-save]').onclick = () => {
         const name = m.querySelector('#cmName').value.trim(); if (!name) { EC.toast('請填寫班級名稱', 'bad'); return; }
         const g = V.collect(m.querySelector('#cmGroup'), EC.FIELDS.group); const errs = V.validateNums(g, EC.FIELDS.group); if (errs.length) { EC.toast(errs[0], 'bad'); return; }
-        const extra = { semester: m.querySelector('#cmSem').value.trim(), tags: V.readChips(m, 'cmTags') }, cname = m.querySelector('#cmCourse').value.trim(), dom = m.querySelector('#cmDomain').value.trim();
+        const lo = V.collect(m.querySelector('#cmLocale'), EC.LOCALE_FIELDS); const extra = { semester: m.querySelector('#cmSem').value.trim(), tags: V.readChips(m, 'cmTags'), locale: { ...(isNew ? {} : c.locale), ...lo } }, cname = m.querySelector('#cmCourse').value.trim(), dom = m.querySelector('#cmDomain').value.trim();
         if (isNew) { const nc = EC.newClass({ ...base, ...extra, name, code: g.code, group: g, course: { ...base.course, name: cname, domain: dom } }); nc.workflows = [EC.defaultWorkflow(EC.S.settings.automation)]; EC.S.classes.push(nc); EC.S.activeClassId = nc.id; EC.ui.classSel = nc.id; EC.audit('新增班級', name, nc.id); EC.markDirty(nc.id); EC.toast('已建立班級，請接著設定課程與環境', 'ok'); }
         else { Object.assign(c, extra); c.name = name; c.code = g.code; c.group = { ...c.group, ...g, updatedAt: nowISO() }; c.course.name = cname; c.course.domain = dom; EC.audit('編輯班級', name, c.id); EC.markDirty(c.id); EC.toast('已儲存班級設定', 'ok'); }
         EC.closeModal(); EC.render();

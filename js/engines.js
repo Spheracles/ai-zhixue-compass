@@ -41,7 +41,8 @@ EC.normalizeClass = (c = {}) => {
     currentLevel: 3, difficultyConfig: clone(EC.DEFAULT_DCFG),
     lessons: [], feedback: [], assessments: [], survey: { questions: EC.DEFAULT_SURVEY(), responses: [] },
     decisions: [], analyses: [], plans: [], workflows: [], executions: [], reports: [],
-    students: [], studentNotes: [], studentFields: [],
+    students: [], studentNotes: [], studentFields: [], tiering: null,
+    locale: { type: '', place: '', langs: [], langNote: '', context: '', examples: '' },
   };
   const out = { ...b, ...c };
   ['teaching', 'environment', 'group', 'course', 'survey'].forEach(k => { out[k] = { ...b[k], ...(c[k] || {}) }; });
@@ -51,6 +52,7 @@ EC.normalizeClass = (c = {}) => {
   out.currentLevel = clamp(Math.round(out.currentLevel || 3), 1, 5);
   if (!out.workflows.length) out.workflows = [EC.defaultWorkflow(EC.S?.settings?.automation)];
   if (EC.normalizeStudents) EC.normalizeStudents(out);
+  if (EC.normalizeLocale) EC.normalizeLocale(out);
   return out;
 };
 EC.defaultSemester = (d = new Date()) => { const y = d.getFullYear() - 1911, m = d.getMonth() + 1; return m >= 8 ? `${y} 學年度上學期` : m <= 1 ? `${y - 1} 學年度上學期` : `${y - 1} 學年度下學期`; };

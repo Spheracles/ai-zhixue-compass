@@ -100,6 +100,12 @@ EC.buildDemo = () => {
     const ar = EC.analyzeRule(c);
     c.analyses.push(ent('ana', { mode: 'rule', summary: ar.summary, findings: ar.findings, strategies: ar.strategies, basedOn: ar.basedOn, range: ar.range, ruleFindings: ar.findings, decisionPreview: ar.decisionPreview, error: null, isDemo: true }));
     sp.prep.forEach(([m, s], k) => EC.S.settings.prepLog.push({ id: uid('prep'), createdAt: new Date().toISOString(), date: isoDay(daysAgo((3 - k) * 7)), classId: c.id, manualMin: m, systemMin: s, isDemo: true }));
+    c.locale = [ // 示範：虛構的地域背景（教師填寫範例）
+      { type: '都會區', place: '臺北市', langs: ['華語'], langNote: '', context: '學員多為上班族，熟悉捷運通勤、外送平台與辦公文件', examples: '整理部門會議紀錄\n比較兩家外送平台的優惠\n規劃週末親子行程' },
+      { type: '城鎮', place: '花蓮縣花蓮市', langs: ['華語', '原住民族語'], langNote: '少數學生家中使用阿美族語，可鼓勵分享家族長輩的口述經驗', context: '學生熟悉在地的觀光產業與社區祭典活動', examples: '社區耆老口述歷史\n在地老街與車站的變遷' },
+      { type: '城鎮', place: '宜蘭縣羅東鎮', langs: ['華語', '臺灣台語'], langNote: '部分長輩習慣以台語溝通，專有名詞需要台語輔助說明', context: '在社區活動中心上課，長輩常用 LINE 與家人聯絡，關心健康與旅遊資訊', examples: '用 LINE 傳照片給孫子\n查詢羅東夜市的營業時間\n預約醫院掛號' },
+      { type: '離島', place: '澎湖縣馬公市', langs: ['華語', '臺灣台語'], langNote: '', context: '漁業與觀光為主要產業，學生熟悉潮汐、漁港與民宿', examples: '漁船出港時間與潮汐的關係\n民宿房價與旅客人數\n漁獲重量與價格計算' },
+    ][si] || c.locale;
     if (si === 0) { // 示範：學生名冊與兩堂個別紀錄（虛構、以座號識別）
       const n = Math.min(Number(c.group.size) || 28, 32), seq = k => ((k * 37 + 11) % 100) / 100;
       for (let k = 1; k <= n; k++) c.students.push({ id: uid('stu'), seat: k, alias: '', group: `第 ${Math.ceil(k / 5)} 組`, needs: k === 6 ? ['需要更多操作時間'] : k === 17 ? ['進度超前'] : [], note: '', active: true, createdAt: c.createdAt, updatedAt: c.createdAt });

@@ -75,7 +75,7 @@ EC.blankState = () => ({
   settings: { ui: 'system', aiEnabled: true, autosave: true, onboarded: false, sideMini: false, prepLog: [],
     automation: { manualReport: true, autoAnalyze: true, autoDraft: false, autoRecord: true, requireReview: true, reportFormat: 'md', schedulePref: 'none', scheduleTime: '07:30' } },
   classes: [], activeClassId: null, auditLog: [], ruleSets: [], readNotices: [], templates: [],
-  routines: [], routineLog: [], bot: { idleSleep: true, greet: true },
+  routines: [], routineLog: [], bot: { idleSleep: true, greet: true }, coursePlans: [],
 });
 EC.S = EC.blankState();
 EC.cls = (id) => EC.S.classes.find(c => c.id === (id || EC.S.activeClassId)) || null;
@@ -146,7 +146,7 @@ EC.normalize = (s) => {
   const out = { ...b, ...s, settings: { ...b.settings, ...(s.settings || {}), automation: { ...b.settings.automation, ...(s.settings?.automation || {}) } } };
   out.teacher = { ...b.teacher, ...(s.teacher || {}) };
   ['activityMix', 'assessWeights', 'aiPrefs', 'aiScope', 'notify', 'safety', 'output'].forEach(k => { out.teacher[k] = { ...b.teacher[k], ...(s.teacher?.[k] || {}) }; });
-  out.routines = s.routines || []; out.routineLog = s.routineLog || []; out.bot = { ...b.bot, ...(s.bot || {}) };
+  out.coursePlans = Array.isArray(s.coursePlans) ? s.coursePlans : []; out.routines = s.routines || []; out.routineLog = s.routineLog || []; out.bot = { ...b.bot, ...(s.bot || {}) };
   out.ruleSets = s.ruleSets || []; out.readNotices = s.readNotices || []; out.templates = s.templates || [];
   out.classes = (s.classes || []).map(EC.normalizeClass);
   out.auditLog = s.auditLog || [];

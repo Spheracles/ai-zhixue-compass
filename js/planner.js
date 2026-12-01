@@ -82,10 +82,12 @@ EC.generatePlanRule = (c, d, analysis, v = 0) => {
   S.acceptance = lines([c.course.acceptance || '', `全班 ${thr}% 以上學生完成一般練習題第 1 題。`, '隨堂評量平均答對 2 題以上。', '課後問卷「認為太困難」比例不超過 ' + c.difficultyConfig.hard + '%。']);
   S.notes = lines([...adv.risks.map(r => `風險：${r}`), adv.tiered, F.senior ? '高齡學習者：放慢語速、步驟卡放大字體、預留重複練習時間。' : '', F.online ? '線上授課：每 10 分鐘安排一次互動，並請學生開啟鏡頭或回覆聊天室確認進度。' : '', F.offline ? '無網路：所有素材需事先下載；不安排需要上網的活動。' : '', F.noDevices && EC.hasPractice(c) && !F.online ? '學生無個人裝置：準備分組輪流表與紙本步驟卡。' : '', '隱私：課堂中不蒐集學生姓名、電話等個人資料；回饋以匿名彙整。', 'AI 生成或範本內容僅供參考，正式使用前請教師審核修改。']);
   S.survey = numbered(c.survey.questions.map(q => q.text + (q.type === 'text' ? '（文字）' : `（${q.options.join('／')}）`)));
+  if (EC.applyLocale) EC.applyLocale(S, c, topic, v);
+  if (EC.applyTiering) EC.applyTiering(S, c, lv);
   return { sections: S, timeline };
 };
 
-EC.planInputHash = (c, d) => EC.hash(JSON.stringify({ n: d.lessonNo, lv: d.to, f: EC.latestFeedback(c)?.id, fu: EC.latestFeedback(c)?.updatedAt, e: c.environment, t: c.teaching, g: c.group, s: c.course.syllabus[(d.lessonNo || 1) - 1], k: [c.difficultyConfig.tiered, c.difficultyConfig.preferReview], te: [EC.S.teacher.type, EC.S.teacher.experience] }));
+EC.planInputHash = (c, d) => EC.hash(JSON.stringify({ n: d.lessonNo, lv: d.to, f: EC.latestFeedback(c)?.id, fu: EC.latestFeedback(c)?.updatedAt, e: c.environment, t: c.teaching, g: c.group, s: c.course.syllabus[(d.lessonNo || 1) - 1], k: [c.difficultyConfig.tiered, c.difficultyConfig.preferReview], lo: c.locale, ti: c.tiering?.confirmedAt, te: [EC.S.teacher.type, EC.S.teacher.experience] }));
 
 /* 建立教案（AI 優先，失敗或不可用時改用規則式範本並清楚標示） */
 EC.generatePlan = async (c, d, opts = {}) => {
@@ -102,6 +104,8 @@ EC.generatePlan = async (c, d, opts = {}) => {
     EC.PROGRAM_SECTIONS.forEach(k => { res.sections[k] = rule.sections[k]; });
     const F = EC.contextFlags(c);
     if ((F.offline || F.unstable) && !/離線/.test(res.sections.notes)) res.sections.notes += F.offline ? '\n• 無網路（程式檢查附註）：所有素材需事先下載；不安排需要上網的活動，如需上網步驟請改用離線替代方案。' : '\n• 網路不穩定（程式檢查附註）：線上活動請準備離線備案。';
+    if (EC.applyLocale) EC.applyLocale(res.sections, c, EC.topicFor(c, d.lessonNo || EC.nextLessonNo(c)), opts.variant || 0);
+    if (EC.applyTiering) EC.applyTiering(res.sections, c, d.to);
     if (!Array.isArray(res.timeline) || !res.timeline.length) res.timeline = rule.timeline;
     else res.timeline = res.timeline.map((t, i) => ({ key: t.key || rule.timeline[i]?.key || 'seg' + i, label: String(t.label || t.segment || `段落 ${i + 1}`), minutes: Number(t.minutes) || 1, activity: String(t.activity || ''), color: rule.timeline[i]?.color || EC.PAL[i % 6] }));
   }
@@ -190,10 +194,10 @@ EC.homeworkParts = (p, c) => [{ h: `課後作業｜${p.title}` }, { p: `${c.name
 EC.planParts = (p, c) => [{ h: `${c.course.name || '課程'}｜${p.title}` }, { p: `班級：${c.name}｜難度：${EC.lvLabel(p.level)}｜狀態：${EC.PLAN_STATUS[p.status]}｜${p.mode === 'ai' ? 'Claude AI 生成（已經程式校正）' : '規則式範本'}` },
   { h2: '時間分配' }, { table: [['段落', '分鐘', '活動'], ...p.timeline.map(t => [t.label, String(t.minutes), t.activity || '']), ['合計', String(EC.sumMinutes(p.timeline)), '']] },
   ...EC.SECTIONS.flatMap(([k, t], i) => [{ h2: `${i + 1}. ${t}` }, ...String(p.sections[k] || '—').split('\n').map(x => ({ p: x }))])];
-EC.partsHTML = (title, parts) => `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:15px/1.8 "Microsoft JhengHei","Noto Sans TC",sans-serif;color:#142D40;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:24px;border-bottom:3px solid #C6A26A;padding-bottom:8px}h2{font-size:17px;margin-top:22px;color:#29465B}p.gap{margin-bottom:46px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;text-align:left}@media print{body{margin:0}}</style></head><body>${parts.map(x => x.h ? `<h1>${esc(x.h)}</h1>` : x.h2 ? `<h2>${esc(x.h2)}</h2>` : x.table ? `<table>${x.table.map((r, i) => `<tr>${r.map(cell => i ? `<td>${esc(cell)}</td>` : `<th>${esc(cell)}</th>`).join('')}</tr>`).join('')}</table>` : `<p class="${x.gap ? 'gap' : ''}">${esc(x.p)}</p>`).join('')}<hr><p style="font-size:12px;color:#666">AI 智學羅盤｜${esc(EC.fmtDT(nowISO()))}</p></body></html>`;
+EC.partsHTML = (title, parts) => `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:15px/1.8 "Microsoft JhengHei","Noto Sans TC",sans-serif;color:#142D40;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:24px;border-bottom:3px solid #C6A26A;padding-bottom:8px}h2{font-size:17px;margin-top:22px;color:#29465B}p.gap{margin-bottom:46px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;text-align:left}@media print{body{margin:0}}</style></head><body>${parts.map(x => x.h ? `<h1>${esc(x.h)}</h1>` : x.h2 ? `<h2>${esc(x.h2)}</h2>` : x.h3 ? `<h3>${esc(x.h3)}</h3>` : x.table ? `<table>${x.table.map((r, i) => `<tr>${r.map(cell => i ? `<td>${esc(cell)}</td>` : `<th>${esc(cell)}</th>`).join('')}</tr>`).join('')}</table>` : `<p class="${x.gap ? 'gap' : ''}">${esc(x.p)}</p>`).join('')}<hr><p style="font-size:12px;color:#666">AI 智學羅盤｜${esc(EC.fmtDT(nowISO()))}</p></body></html>`;
 EC.partsDOCX = async (parts) => {
   const D = await EC.loadVendor('docx'), { Document, Packer, Paragraph, HeadingLevel, Table, TableRow, TableCell, WidthType } = D;
-  const ch = parts.map(x => x.h ? new Paragraph({ text: x.h, heading: HeadingLevel.HEADING_1 }) : x.h2 ? new Paragraph({ text: x.h2, heading: HeadingLevel.HEADING_2, spacing: { before: 240 } })
+  const ch = parts.map(x => x.h ? new Paragraph({ text: x.h, heading: HeadingLevel.HEADING_1 }) : x.h2 ? new Paragraph({ text: x.h2, heading: HeadingLevel.HEADING_2, spacing: { before: 240 } }) : x.h3 ? new Paragraph({ text: x.h3, heading: HeadingLevel.HEADING_3, spacing: { before: 160 } })
     : x.table ? new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: x.table.map(r => new TableRow({ children: r.map(cell => new TableCell({ children: [new Paragraph(String(cell))] })) })) })
     : new Paragraph({ text: x.p, spacing: { after: x.gap ? 720 : 80 } }));
   const doc = new Document({ creator: 'AI 智學羅盤', styles: { default: { document: { run: { font: 'Microsoft JhengHei', size: 24 } } } }, sections: [{ children: ch }] });

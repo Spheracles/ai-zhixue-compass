@@ -4,9 +4,9 @@ const EC = window.EC, V = EC.V, { esc, icon, nowISO, clamp, fmtDT } = EC;
 const $ = s => document.querySelector(s);
 const NAV = [
   { k: 'dashboard', t: '教學總覽', sub: 'Dashboard', ic: 'home' },
-  { k: 'g-prep', t: '智慧備課', ic: 'spark', items: [['planning', '智慧備課中心'], ['difficulty', '教學難度調節中心']] },
+  { k: 'g-prep', t: '智慧備課', ic: 'spark', items: [['courseplan', '課程規劃中心'], ['planning', '智慧備課中心'], ['difficulty', '教學難度調節中心']] },
   { k: 'g-class', t: '課堂教學', ic: 'monitor', items: [['lessons', '課堂進度與紀錄']] },
-  { k: 'g-ana', t: '學習分析', ic: 'bars', items: [['analysis', 'AI 教學分析中心'], ['outcomes', '教學成效分析中心']] },
+  { k: 'g-ana', t: '學習分析', ic: 'bars', items: [['analysis', 'AI 教學分析中心'], ['outcomes', '教學成效分析中心'], ['compare', '跨班級比較']] },
   { k: 'g-cls', t: '班級經營', ic: 'users', items: [['classes', '班級管理中心']] },
   { k: 'g-fb', t: '評量與回饋', ic: 'checksq', items: [['feedback', '學習回饋中心'], ['students', '學生個別狀況']] },
   { k: 'g-res', t: '教材資源庫', ic: 'layers', items: [['courses', '課程管理中心'], ['environment', '教學環境設定']] },
