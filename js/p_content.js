@@ -23,9 +23,9 @@ EC.contentTab = (c, p) => {
   const ct = p.content;
   if (!ct) return `<div class="card gold"><h3>${icon('book')}還沒有課堂內容</h3><p class="small">課堂內容是可以直接拿來上課的教材：完整講解、關鍵詞、一步一步的拆解步驟（可放您自己的照片）、常見錯誤、三級練習、隨堂測驗與答案。${p.lessonNo > 1 ? '會依上一堂的學習回饋自動調整程度。' : ''}</p>
     <label class="field"><span class="lab">額外需求（選填）</span><input type="text" id="cIns" placeholder="例如：主題是桌上型電腦拆裝，學生是高一，有 6 組工具"></label>
-    <button class="btn gold mt" data-act="cGen">${icon('spark')}產生課堂內容</button><p class="tiny muted mt">${EC.ai.available('plan') ? '由 Claude AI 產生（約 30–90 秒）。' : '目前沒有連接 AI，會先產生範本架構；到「系統設定中心」設定 API 金鑰即可產生完整內容。'}</p></div>`;
+    <button class="btn gold mt" data-act="cGen">${icon('spark')}產生課堂內容</button><p class="tiny muted mt">${EC.ai.available('plan') ? `由 ${EC.aiName()} 產生（約 30–90 秒）。` : '目前沒有連接 AI，會先產生範本架構；到「系統設定中心」設定 Claude、ChatGPT 或 Gemini 金鑰即可產生完整內容。'}</p></div>`;
   const blanks = EC.contentBlankCount(ct), A = ct.adapt, Q = ct.practice;
-  const bar = `<div class="ct-bar"><span class="badge ${ct.mode === 'ai' ? 'demo' : 'rule'}">${ct.mode === 'ai' ? icon('spark') + 'Claude AI 產生' : '範本架構'}</span>${A ? `<span class="badge">${icon('trend')}依第 ${esc(A.fromLesson)} 堂回饋調整</span>` : ''}<span class="grow" style="flex:1"></span>
+  const bar = `<div class="ct-bar"><span class="badge ${ct.mode === 'ai' ? 'demo' : 'rule'}">${ct.mode === 'ai' ? icon('spark') + `${esc(ct.aiName || 'AI')} 產生` : '範本架構'}</span>${A ? `<span class="badge">${icon('trend')}依第 ${esc(A.fromLesson)} 堂回饋調整</span>` : ''}<span class="grow" style="flex:1"></span>
     ${ed() ? `<button class="btn sm gold" data-act="cEdit" data-on="0">${icon('check')}完成編輯</button>` : `<button class="btn sm" data-act="cEdit" data-on="1">${icon('pen')}編輯內容</button>`}
     <button class="btn sm" data-popbtn data-act="cRegenPop">${icon('refresh')}重新產生</button>${(p.contentHistory || []).length ? `<button class="btn sm ghost" data-act="cUndo" title="回到上一次產生的內容">${icon('undo')}上一版</button>` : ''}</div>
     <div class="ct-out"><button class="btn gold" data-act="cCards">${icon('layers')}教學圖卡（圖片）</button><button class="btn gold" data-act="cPptx">${icon('slides')}下載簡報</button><button class="btn" data-act="cHandout" data-t="0">${icon('print')}學生講義</button><button class="btn" data-act="cHandout" data-t="1">${icon('filetext')}教師版（含答案）</button></div>`;
@@ -58,7 +58,7 @@ const cur = () => { const c = EC.cls(), p = EC.curPlan(); return { c, p, ct: p?.
 const save = (c, p) => { p.content.updatedAt = EC.nowISO(); p.updatedAt = EC.nowISO(); EC.markDirty(c.id); };
 const base = (c, p) => `${c.code || 'class'}_第${p.lessonNo}堂`;
 EC.genContentFor = async (c, p, instruction, keepPhotos) => {
-  const done = EC.busy(EC.ai.available('plan') ? 'Claude AI 正在寫課堂內容（約 30–90 秒）…' : '產生範本架構中…');
+  const done = EC.busy(EC.ai.available('plan') ? `${EC.aiName()} 正在寫課堂內容（約 30–90 秒）…` : '產生範本架構中…');
   try { const ct = await EC.buildContent(c, p.lessonNo, p.level, { instruction }); EC.attachContent(c, p, ct, keepPhotos); EC.ui.planTab = 'content'; EC.ui.cEdit = false; EC.toast(ct.mode === 'ai' ? '課堂內容已產生，請檢查後使用' : '已產生範本架構', ct.mode === 'ai' ? 'ok' : ''); }
   catch (e) { EC.toast('產生失敗：' + (e.message || e), 'bad'); } finally { done(); EC.render(); }
 };

@@ -22,7 +22,7 @@ EC.normContent = (x = {}) => {
     quiz: arr(x.quiz).map(o => ({ q: str(o.q || o.question), options: strs(o.options).slice(0, 5), answer: str(o.answer), explain: str(o.explain) })).filter(o => o.q),
     homework: strs(x.homework), summary: strs(x.summary),
     adapt: x.adapt ? { fromLesson: x.adapt.fromLesson ?? null, mode: x.adapt.mode || 'steady', signals: strs(x.adapt.signals), changes: strs(x.adapt.changes) } : null,
-    coverPhoto: x.coverPhoto || null, mode: x.mode || 'rule', note: str(x.note), level: x.level || null, lessonNo: x.lessonNo || null, createdAt: x.createdAt || nowISO(), updatedAt: x.updatedAt || nowISO(),
+    coverPhoto: x.coverPhoto || null, mode: x.mode || 'rule', aiName: x.aiName || (x.mode === 'ai' ? 'AI' : ''), note: str(x.note), level: x.level || null, lessonNo: x.lessonNo || null, createdAt: x.createdAt || nowISO(), updatedAt: x.updatedAt || nowISO(),
   };
 };
 
@@ -63,7 +63,7 @@ EC.contentRule = (c, no, level, adapt) => {
     : fine ? ['準備工具與材料', '確認安全與工作環境', '找到第一個操作位置', '完成第一個動作', '檢查是否正確', '完成下一個動作', '整理與復原'] : ['準備工具與材料', '確認安全與工作環境', '依序完成主要操作', '檢查成果', '整理與復原'];
   return EC.normContent({
     mode: 'rule', level, lessonNo: no, title: `第 ${no} 堂｜${topic}`,
-    note: '目前沒有連接 AI，以下是範本架構。請把「（請補充）」換成實際內容，或到「系統設定中心」設定 Claude API 金鑰，自動產生完整內容。',
+    note: '目前沒有連接 AI，以下是範本架構。請把「（請補充）」換成實際內容，或到「系統設定中心」設定 Claude、ChatGPT 或 Gemini 的 API 金鑰，自動產生完整內容。',
     hook: `今天我們要學「${topic}」。先想一想：${FILL}（用一個生活中的問題或實物引起好奇）`,
     objectives: [obj || `說出「${topic}」是什麼、用在哪裡`, theory ? `能依步驟分析與「${topic}」有關的問題` : `能依步驟完成「${topic}」的操作`, '能找出常見錯誤並自己修正'],
     review: adapt && adapt.mode !== 'stretch' ? (adapt.recap.length ? adapt.recap : ['上一堂重點']).map(t => ({ title: t, explain: `用 2–3 句話複習「${t}」，並請學生示範一次。${FILL}` })) : [],
@@ -105,11 +105,11 @@ EC.buildContent = async (c, no, level, opts = {}) => {
   if (!opts.forceRule && EC.ai.available('plan')) {
     try {
       const out = await EC.ai.lessonContent(c, no, level, adapt, opts.instruction);
-      const ct = EC.normContent({ ...out, mode: 'ai', level, lessonNo: no, note: 'Claude AI 產生，請在上課前檢查內容是否正確。',
+      const ct = EC.normContent({ ...out, mode: 'ai', level, lessonNo: no, aiName: EC.aiName(), note: `${EC.aiName()} 產生，請在上課前檢查內容是否正確。`,
         adapt: adapt ? { ...adapt, changes: strs(out.adapt?.changes).length ? strs(out.adapt.changes) : adapt.changes } : null });
       if (!ct.title) ct.title = `第 ${no} 堂｜${EC.topicFor(c, no)}`;
       return ct;
-    } catch (e) { const r = EC.contentRule(c, no, level, adapt); r.note = `Claude AI 產生失敗（${e.message || e.code || '未知原因'}），先提供範本架構。` + r.note.replace(/^目前沒有連接 AI，/, ''); return r; }
+    } catch (e) { const r = EC.contentRule(c, no, level, adapt); r.note = `${EC.aiName()} 產生失敗（${e.message || e.code || '未知原因'}），先提供範本架構。` + r.note.replace(/^目前沒有連接 AI，/, ''); return r; }
   }
   return EC.contentRule(c, no, level, adapt);
 };
@@ -304,6 +304,6 @@ ${(ct.practice.basic.length + ct.practice.std.length + ct.practice.adv.length) ?
 ${ct.quiz.length ? `<h2>隨堂檢核</h2><ol>${ct.quiz.map(q => `<li>${br(q.q)}${q.options.filter(Boolean).length ? `<div>${q.options.filter(Boolean).map((o, j) => `(${'ABCDE'[j]}) ${e(o)}`).join('　')}</div>` : '<div class="blank"></div>'}${teacher ? `<div class="ans">答案：${e(q.answer || '—')}${q.explain ? `（${e(q.explain)}）` : ''}</div>` : ''}</li>`).join('')}</ol>` : ''}
 ${ct.summary.length ? `<h2>重點整理</h2><ul>${ct.summary.map(s => `<li>${e(s)}</li>`).join('')}</ul>` : ''}
 ${ct.homework.length ? `<h2>課後作業</h2><ul>${ct.homework.map(s => `<li>${e(s)}</li>`).join('')}</ul>` : ''}
-<footer>AI 智學羅盤｜${ct.mode === 'ai' ? 'Claude AI 產生、教師審核' : '範本'}｜${e(EC.fmtDT(nowISO()))}</footer></body></html>`;
+<footer>AI 智學羅盤｜${ct.mode === 'ai' ? `${ct.aiName || 'AI'} 產生、教師審核` : '範本'}｜${e(EC.fmtDT(nowISO()))}</footer></body></html>`;
 };
 }

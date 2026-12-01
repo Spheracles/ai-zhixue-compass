@@ -51,9 +51,9 @@ EC.HELP_KB = [
   { id: 'cards', k: ['圖卡', '字卡', '教學卡', '圖片', 'png', '列印', '印出來'], q: '可以下載教學圖卡嗎？', go: 'planning',
     a: '可以。在「智慧備課中心」選好教案後按「教學圖卡」，會把這堂課做成 8–9 張 1080×1350 的圖片：主題、學習目標、課堂流程、重點整理、基礎／標準／挑戰任務、隨堂檢核與課後作業。可以單張下載、全部打包成 ZIP，或下載列印用網頁（每頁 2 張）。課程規劃中心每一堂也有「教學圖卡」按鈕，還能一次下載整門課的圖卡。' },
   { id: 'content', k: ['課堂內容', '完整內容', '直接上課', '只有方向', '方向', '拆機', '拆解', '步驟', '照片', '圖文', '講義', '第二堂', '下一堂'], q: '可以直接產生上課用的完整內容嗎？', go: 'planning',
-    a: '可以。在「智慧備課中心」按「一鍵智慧備課」，第一個分頁「課堂內容（圖文）」就是可以直接上課的教材：完整講解、關鍵詞、一步一步的拆解步驟、常見錯誤、三級練習、隨堂測驗與答案。每一步都能放您自己拍的照片，再按「教學圖卡」「下載簡報」或「學生講義」就會自動排版。上完課到「學習回饋中心」輸入回饋，下一堂再按「一鍵智慧備課」，內容會依回饋自動調整（例如加強複習、步驟拆更細，或加深挑戰）。完整內容需要 AI：在 Claude 中可直接使用；在 GitHub 網站或 App 中，請到「系統設定中心」設定您自己的 Claude API 金鑰，沒有金鑰時只會產生範本架構。' },
-  { id: 'apikey', k: ['api', '金鑰', 'key', '連接ai', '連 ai', '沒有ai', '規則式', '範本'], q: '在 GitHub 網站或 App 上怎麼使用 AI？', go: 'system',
-    a: '到「系統設定中心 › Claude AI」輸入您自己的 Claude API 金鑰（在 console.anthropic.com 建立），選擇模型後按「儲存並連線」。金鑰只存在這台裝置，不會進入備份或同步；費用由您的 API 帳戶計算。設定後，課堂內容、教案、分析與 AnA. 對話都會改由 Claude 產生。' },
+    a: '可以。在「智慧備課中心」按「一鍵智慧備課」，第一個分頁「課堂內容（圖文）」就是可以直接上課的教材：完整講解、關鍵詞、一步一步的拆解步驟、常見錯誤、三級練習、隨堂測驗與答案。每一步都能放您自己拍的照片，再按「教學圖卡」「下載簡報」或「學生講義」就會自動排版。上完課到「學習回饋中心」輸入回饋，下一堂再按「一鍵智慧備課」，內容會依回饋自動調整（例如加強複習、步驟拆更細，或加深挑戰）。完整內容需要 AI：在 Claude 中可直接使用；在 GitHub 網站或 App 中，請到「系統設定中心」設定您自己的 Claude、ChatGPT 或 Gemini 金鑰，沒有金鑰時只會產生範本架構。' },
+  { id: 'apikey', k: ['api', '金鑰', 'key', '連接ai', '連 ai', '沒有ai', '規則式', '範本', 'chatgpt', 'gemini', 'openai', 'gpt', '換ai', '其他ai'], q: '在 GitHub 網站或 App 上怎麼使用 AI？', go: 'system',
+    a: '到「系統設定中心 › AI 設定」選擇 Claude、ChatGPT 或 Gemini，輸入您在該服務建立的 API 金鑰（Claude：console.anthropic.com；ChatGPT：platform.openai.com；Gemini：aistudio.google.com），選擇模型後按「儲存並連線」。可以同時設定多家，用「改用」切換；模型名稱過期時按「載入可用模型」。金鑰只存在這台裝置，不會進入備份或同步；費用由您的 API 帳戶計算。設定後，課堂內容、教案、分析與 AnA. 對話都會改由您選的 AI 產生。' },
   { id: 'course', k: ['課程', '課綱', '單元', '學習目標', '版本'], q: '如何設定課程與單元？', go: 'courses',
     a: '在「教材資源庫 › 課程管理中心」設定課程名稱、總堂數、課綱（每行一堂，可用「主題｜目標」格式）、單元與驗收標準，並可保存課程版本。' },
   { id: 'env', k: ['環境', '網路', '設備', '線上', '實體', '課程時間', '分鐘'], q: '教學環境要怎麼設定？', go: 'environment',
@@ -67,7 +67,7 @@ EC.HELP_KB = [
   { id: 'privacy', k: ['隱私', '個資', '安全', '姓名', '身分證'], q: '輸入學生資料要注意什麼？', go: 'system',
     a: '學生以座號與代號識別，請勿輸入身分證字號、電話、地址或 Email。傳給 AI 的資料只包含班級彙整數據與座號層級的統計，不含代號與個別備註。系統不做任何心理、醫療或特教判斷。' },
   { id: 'ai', k: ['ai', 'claude', '規則式', '示範模式', '沒有 ai', 'github'], q: '什麼是規則式示範模式？', go: 'system',
-    a: '在 Claude 中開啟網站時會使用 Claude AI；在一般網址（例如 GitHub Pages）開啟時無法連線 AI，會改用清楚標示的「規則式示範模式」，依固定規則與範本運作，所有數據仍由程式計算。' },
+    a: '在 Claude 中開啟網站時會使用內建的 Claude AI；在 GitHub 網站或安裝的 App 中，可以到「系統設定中心 › AI 設定」輸入自己的 Claude、ChatGPT 或 Gemini 金鑰。沒有設定時會改用清楚標示的「規則式示範模式」，依固定規則與範本運作，所有數據仍由程式計算。' },
   { id: 'demo', k: ['示範資料', '範例', 'demo', '試用'], q: '可以先看範例資料嗎？', go: 'classes',
     a: '可以，在班級管理中心或首次使用精靈按「載入示範資料」，會建立標示為「示範」的班級，之後可一鍵移除。' },
 ];
@@ -217,7 +217,7 @@ R.run = async (r, reason = 'schedule') => {
       if (k === 'analyze') for (const c of cs) { const f = EC.latestFeedback(c);
         if (!f) { out.lines.push(`${c.name}：沒有回饋，略過分析。`); continue; }
         if (c.analyses[0] && c.analyses[0].createdAt >= f.updatedAt) { out.lines.push(`${c.name}：沒有新回饋，沿用上次分析。`); continue; }
-        const a = await EC.runAnalysis(c); out.lines.push(`${c.name}：已完成${a.mode === 'ai' ? ' Claude AI' : '規則式'}分析——${a.summary.slice(0, 60)}`); }
+        const a = await EC.runAnalysis(c); out.lines.push(`${c.name}：已完成${a.mode === 'ai' ? ' ' + EC.aiName() : '規則式'}分析——${a.summary.slice(0, 60)}`); }
       if (k === 'prep') for (const c of cs) { const no = EC.nextLessonNo(c);
         if (c.plans.find(p => p.lessonNo === no && p.status !== 'rejected')) { out.lines.push(`${c.name}：第 ${no} 堂已有教案，略過。`); continue; }
         if (!EC.latestFeedback(c)) { out.lines.push(`${c.name}：尚無回饋，未自動產生教案。`); continue; }

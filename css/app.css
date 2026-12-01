@@ -593,3 +593,4 @@ html{scroll-padding-top:calc(84px + var(--safe-top) + var(--pwa-banner))}
 .ct.editing textarea.cf{resize:vertical;line-height:1.6}.iconbtn.sm{width:30px;height:30px}
 .keybox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface2)}
 @media (max-width:860px){.ct-head,.ct-cbody,.ct-sgrid{grid-template-columns:minmax(0,1fr)}.ct-tiers{grid-template-columns:minmax(0,1fr)}.ct-mrow{grid-template-columns:1fr}}
+.keybox details.kp{border-top:1px solid var(--line);padding:8px 0}.keybox details.kp summary{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.keybox details.kp .badge{font-size:11px}

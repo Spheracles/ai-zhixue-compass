@@ -10,7 +10,7 @@ EC.ui = { classQuery: '', classFilter: {}, classSel: null, classTab: 'all', clas
 
 /* ---------- 小元件 ---------- */
 V.lvl = l => `<span class="lvl l${l}">Lv.${l}</span>`;
-V.mode = m => m === 'ai' ? '<span class="badge ai">Claude AI 生成</span>' : m === 'edit' ? '<span class="badge">教師編輯</span>' : '<span class="badge rule">規則式（非 AI）</span>';
+V.mode = m => m === 'ai' ? '<span class="badge ai">AI 生成</span>' : m === 'edit' ? '<span class="badge">教師編輯</span>' : '<span class="badge rule">規則式（非 AI）</span>';
 V.demo = c => c?.isDemo ? '<span class="badge demo">示範資料</span>' : '';
 V.status = s => ({ draft: '<span class="pill warn">草稿待審核</span>', approved: '<span class="pill ok">已核准</span>', rejected: '<span class="pill bad">已退回</span>' }[s] || '');
 V.pill = (t, k = 'ok') => `<span class="pill ${k}">${esc(t)}</span>`;
@@ -208,7 +208,7 @@ EC.runTrigger = async (c, trigger) => {
 };
 EC.doAnalysis = async (forceRule) => {
   const c = EC.cls(); if (!c) return; if (!c.feedback.length) { EC.toast('請先新增學習回饋', 'bad'); return; }
-  const done = EC.busy(!forceRule && EC.ai.available('analysis') ? 'Claude AI 分析中…' : '規則式分析中…');
+  const done = EC.busy(!forceRule && EC.ai.available('analysis') ? `${EC.aiName()} 分析中…` : '規則式分析中…');
   try { const a = await EC.runAnalysis(c, { forceRule }); EC.ui.analysisId = a.id; EC.toast(a.error || '分析完成', a.error ? 'bad' : 'ok'); } finally { done(); }
   EC.go('analysis');
 };
@@ -222,7 +222,7 @@ EC.doPrep = async (instruction, opts = {}) => {
   const dd = { ...d, to: d.teacherOverride || d.to };
   const dup = c.plans.find(p => p.inputHash === EC.planInputHash(c, dd) && p.status !== 'rejected');
   if (dup && !instruction && !(await EC.confirm('已有相同輸入的教案', `「${esc(dup.title)}」使用相同的資料與設定生成。仍要再生成一份新的草稿嗎？`, { okText: '仍要生成' }))) { EC.ui.planId = dup.id; EC.go('planning'); return; }
-  const done = EC.busy(EC.ai.available('plan') ? 'Claude AI 正在寫教案與課堂內容（約 30–90 秒）…' : '規則式範本生成中…');
+  const done = EC.busy(EC.ai.available('plan') ? `${EC.aiName()} 正在寫教案與課堂內容（約 30–90 秒）…` : '規則式範本生成中…');
   try { const no = dd.lessonNo || EC.nextLessonNo(c), contentP = EC.buildContent(c, no, dd.to, { instruction }).catch(() => null);
     const p = await EC.generatePlan(c, dd, { instruction, variant: dup ? Date.now() % 3 : 0 }); const ct = await contentP; if (ct) EC.attachContent(c, p, ct);
     EC.ui.planId = p.id; EC.ui.planEdit = false; EC.ui.cEdit = false; EC.ui.planTab = opts.tab || 'content'; EC.notify('plan', p.versions[0].note, p.mode === 'ai' ? 'ok' : ''); }

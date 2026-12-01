@@ -52,7 +52,7 @@ AI 智學羅盤是一個給教師使用的教學工作站：建立班級與課�
 - **可以編輯**：按「編輯內容」可修改任何文字、新增／刪除／排序項目；「重新產生」可加上修改要求，照片依順序保留，「上一版」可以復原。
 - **依回饋調整下一堂**：上完課到學習回饋中心輸入回饋，下一堂再按「一鍵智慧備課」。系統會讀取上一堂的內容與回饋（理解程度、獨立完成、太困難比例、常見錯誤、最難的部分、教師觀察），決定「加強複習／維持節奏／加深加廣」，並在內容最上方說明本堂做了哪些調整：例如先複習學生卡住的概念、步驟拆得更細、把常見錯誤做成對照，或減少提示、增加挑戰題。
 
-完整內容需要 AI。在 Claude 中由平台代為呼叫；在 GitHub 網站或安裝的 App 中，請到「系統設定中心 › Claude AI」輸入您自己的 Claude API 金鑰（在 console.anthropic.com 建立）。金鑰只存在這台裝置，不寫進程式碼、不進入備份；費用由您的 API 帳戶計算。沒有 AI 時會產生範本架構，並把需要填寫的地方標成「（請補充）」。
+完整內容需要 AI。在 Claude 中由平台代為呼叫；在 GitHub 網站或安裝的 App 中，請到「系統設定中心 › AI 設定」選擇 Claude、ChatGPT 或 Gemini，輸入您自己的 API 金鑰（Claude：console.anthropic.com；ChatGPT：platform.openai.com；Gemini：aistudio.google.com）。可以同時設定多家、隨時切換；模型名稱更新時按「載入可用模型」向該服務查詢。金鑰只存在這台裝置，不寫進程式碼、不進入備份；費用由您的 API 帳戶計算。沒有 AI 時會產生範本架構，並把需要填寫的地方標成「（請補充）」。
 
 ## 下載簡報與教學圖卡
 
@@ -132,7 +132,7 @@ js/localize.js        地域背景、分層分組、跨班比較、課程規劃�
 js/cards.js           教學圖卡（Canvas 繪製 PNG、ZIP、列印用網頁）
 js/content.js         課堂內容包：AI／範本產生、依回饋調整、教師照片（IndexedDB）、圖卡／簡報／講義
 js/p_content.js       智慧備課中心「課堂內容（圖文）」分頁
-js/aikey.js           教師自備 Claude API 金鑰（GitHub 網站／App 使用）
+js/aikey.js           教師自備 AI 金鑰：Claude／ChatGPT（OpenAI Responses API）／Gemini（generateContent），含工具呼叫
 js/bot.js             AI 助理：表情動作、使用說明知識庫、代理動作、自動化排程
 js/ana3d.js           AnA. 3D 模型（WebGL 光線步進，表情與姿勢）
 js/ana_dock.js        AnA. 漂浮、拖曳、位置記憶、視線跟隨
