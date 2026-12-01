@@ -1,5 +1,5 @@
 /* Build-generated static asset list. Cache only application files, never API or teacher data. */
-const VERSION = 'v4-30f02c2edf66';
+const VERSION = 'v4-9315e211cbae';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = 'educompass-pwa:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;

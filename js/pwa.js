@@ -62,8 +62,11 @@
   // Keep dynamically re-rendered settings status current without re-rendering teacher forms.
   new MutationObserver(()=>{document.querySelectorAll('[data-pwa-summary]').forEach(e=>{if(e.textContent!==summary())e.textContent=summary();});}).observe($('#main'),{childList:true,subtree:true});
   // Mobile OS may suspend the tab before the normal debounce fires. Local save executes before the first await.
+  // Installed apps (esp. iPad/iPhone) can stay open for days; look for a new version when brought back to the foreground.
+  let lastAuto=Date.now();
+  function autoCheck(){if(!reg||!navigator.onLine||Date.now()-lastAuto<15*60e3)return;lastAuto=Date.now();reg.update().then(update).catch(()=>{});}
   function flush(){if(EC.S.settings.autosave && EC.hasUnsaved() && !EC.store.cloud) EC.save();}
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(supported)verifyCache();else update();});window.addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(supported){verifyCache();autoCheck();}else update();});window.addEventListener('pagehide',flush);
   window.addEventListener('storage',e=>{if(e.key==='educompass.v1' && e.newValue!==e.oldValue)EC.toast('其他分頁更新了資料。請備份目前編輯內容，避免同時編輯造成覆蓋。','warn');});
   if(window.visualViewport){const resize=()=>{const v=visualViewport;document.documentElement.style.setProperty('--visual-h',`${v.height}px`);document.documentElement.style.setProperty('--keyboard-offset',`${Math.max(0,innerHeight-v.height-v.offsetTop)}px`);};visualViewport.addEventListener('resize',resize);visualViewport.addEventListener('scroll',resize);resize();}
   if(supported){
