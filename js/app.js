@@ -59,7 +59,7 @@ EC.render = () => {
   const r = route(), main = $('#main'), pg = EC.P[r]; EC._routeKey = r;
   try { main.innerHTML = pg.render(); pg.after && pg.after(); } catch (err) { console.error(err); main.innerHTML = `<div class="card"><p class="note bad">這個頁面發生錯誤：${esc(err.message)}</p><button class="btn" data-go="dashboard">回到教學總覽</button></div>`; }
   document.title = `${pg.title}｜AI 智學羅盤`; renderNav(r); EC.renderStatus();
-  if (r !== lastRoute) { lastRoute = r; if (r !== 'environment') window.scrollTo(0, 0); main.focus({ preventScroll: true }); $('#app').classList.remove('open'); $('#scrim').hidden = true; }
+  if (r !== lastRoute) { if (lastRoute !== null) EC.fx?.pageEnter(r); lastRoute = r; if (r !== 'environment') window.scrollTo(0, 0); main.focus({ preventScroll: true }); $('#app').classList.remove('open'); $('#scrim').hidden = true; }
 };
 window.addEventListener('hashchange', EC.render);
 $('#collapseBtn').onclick = () => { EC.S.settings.sideMini = !EC.S.settings.sideMini; EC.applyTheme(); EC.markDirty(); };
@@ -140,7 +140,7 @@ const renderChat = EC.renderChat = () => {
   log.scrollTop = log.scrollHeight;
 };
 $('#assistSugg').innerHTML = SUGG.map(s => `<button type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('');
-const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); $('#botBubble').hidden = true; $('#anaDock').classList.toggle('open', open); if (open) { EC.ana?.placePanel(); if (!EC.anaStage && (EC.S.bot.render || '3d') === '3d') EC.ana?.mountStage(); renderChat(); EC.bot.set('wave', 1600); $('#assistText').focus(); } else $('#fab').focus(); };
+const openAssist = EC.openAssist = (open) => { $('#assist').hidden = !open; $('#fab').setAttribute('aria-expanded', String(open)); $('#botBubble').hidden = true; $('#anaDock').classList.toggle('open', open); EC.fx?.play(open ? 'open' : 'close'); if (open) { EC.ana?.placePanel(); if (!EC.anaStage && (EC.S.bot.render || '3d') === '3d') EC.ana?.mountStage(); renderChat(); EC.bot.set('wave', 1600); $('#assistText').focus(); } else $('#fab').focus(); };
 $('#assistPage').onclick = () => { EC.go('assistant'); if (window.innerWidth < 960) openAssist(false); };
 $('#botBubble').onclick = () => openAssist(true);
 $('#assistClose').onclick = () => openAssist(false);
@@ -163,7 +163,7 @@ $('#assistLog').addEventListener('click', async e => {
 $('#assistForm').addEventListener('submit', async e => {
   e.preventDefault(); const ta = $('#assistText'), text = ta.value.trim(); if (!text) return; ta.value = '';
   chat.push({ who: 'me', text }); const c = EC.cls();
-  const reply = (o) => { chat.push({ who: 'bot', ...o }); renderChat(); EC.bot.set(o.face || 'smile', 2600); if (o.go) setTimeout(() => { EC.bot.set('walk', 1400); EC.go(o.go); if (window.innerWidth < 960) openAssist(false); }, 500); };
+  const reply = (o) => { chat.push({ who: 'bot', ...o }); renderChat(); EC.fx?.play(o.proposals?.length ? 'pop' : 'blip'); EC.bot.set(o.face || 'smile', 2600); if (o.go) setTimeout(() => { EC.bot.set('walk', 1400); EC.go(o.go); if (window.innerWidth < 960) openAssist(false); }, 500); };
   if (/刪除|清除|移除/.test(text) && !/怎麼|如何/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '刪除資料屬於需要您親自確認的操作，我不會代為執行。請到對應頁面（班級管理、學生個別狀況、學習回饋紀錄、智慧備課中心、AI 助理排程或系統設定中心）操作，系統會再次請您確認。' }); return; }
   if (/寄|傳送給|分享給|e-?mail|上傳到/i.test(text) && !/怎麼|如何|可以嗎|能不能|會不會/.test(text)) { reply({ mode: 'sys', face: 'confused', text: '系統不會擅自對外傳送資料，Email 通知目前也是保留功能。若需分享，請自行下載教案或報告檔案後再寄送。' }); return; }
   if (!c) { const r = EC.bot.ruleIntent({ lessons: [], students: [], studentNotes: [] }, text); if (r && !r.proposals.length) { reply({ mode: 'help', face: r.state, text: r.text, buttons: r.buttons, related: r.related, go: r.go }); return; } reply({ mode: 'sys', face: 'confused', text: '請先建立或選擇班級，我才能幫您處理班級相關的事。', buttons: [{ label: '首次使用引導精靈', go: 'wizard' }] }); return; }

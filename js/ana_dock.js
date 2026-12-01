@@ -63,7 +63,7 @@ btn.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-  if (!drag.moved) { drag.moved = true; dock.classList.add('dragging'); EC.bot?.set('walk'); $('#botBubble').hidden = true; }
+  if (!drag.moved) { drag.moved = true; EC.fx?.play('lift'); dock.classList.add('dragging'); EC.bot?.set('walk'); $('#botBubble').hidden = true; }
   e.preventDefault();
   place(drag.ox + dx, drag.oy + dy, false);
   const now = performance.now(), vx = (e.clientX - drag.lx) / Math.max(8, now - drag.lt) * 16; drag.lx = e.clientX; drag.lt = now;
@@ -72,7 +72,7 @@ btn.addEventListener('pointermove', e => {
 const end = e => {
   if (!drag || e.pointerId !== drag.id) return;
   const moved = drag.moved; drag = null; dock.classList.remove('dragging');
-  if (moved) { ana.dragged = true; setTimeout(() => { ana.dragged = false; }, 60); const r = dock.getBoundingClientRect(); place(r.left, r.top, true);
+  if (moved) { EC.fx?.play('land'); ana.dragged = true; setTimeout(() => { ana.dragged = false; }, 60); const r = dock.getBoundingClientRect(); place(r.left, r.top, true);
     if (ana.model) { ana.model.setLean(0); ana.model.setYaw(0); } EC.bot?.set('happy', 1500); }
 };
 btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);

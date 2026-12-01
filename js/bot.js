@@ -36,6 +36,8 @@ EC.HELP_KB = [
     a: '可以。用滑鼠或手指按住 AnA. 拖曳到頁面任何位置，放開後位置會被記住；用鍵盤時先按 Tab 選到 AnA.，再用方向鍵移動（加 Shift 一次移動更多），按 Home 回到右下角。點一下 AnA. 會在它旁邊打開對話視窗。「AI 助理與排程」頁面可以切換 3D 模型或 2D 像素圖、更改暱稱。' },
   { id: 'name', k: ['名字', '你是誰', '亞納', 'anagennisi', 'αναγέννηση', '暱稱', '叫什麼'], q: 'AnA. 是誰？', go: 'assistant',
     a: '我是 AI 智學羅盤的 AI 助理「亞納蓋尼西」（希臘文 Αναγέννηση，意思是「重生、復興」），暱稱 AnA.。我可以回答網站的使用方法、代為記錄或調整（需要您確認），也能幫您排定自動化流程。' },
+  { id: 'fx', k: ['音樂', 'bgm', '音效', '聲音', '靜音', '太吵', '動畫', '轉場', '開場'], q: '怎麼關掉背景音樂、音效或開站動畫？', go: 'dashboard',
+    a: '按右上角的喇叭按鈕，可以分別開關背景音樂與介面音效、調整音量，也能關閉開站動畫或換頁轉場，設定會記在這台裝置上。瀏覽器規定點擊頁面後才會開始播放聲音；系統設定「減少動態效果」時，動畫會自動縮短。' },
   { id: 'course', k: ['課程', '課綱', '單元', '學習目標', '版本'], q: '如何設定課程與單元？', go: 'courses',
     a: '在「教材資源庫 › 課程管理中心」設定課程名稱、總堂數、課綱（每行一堂，可用「主題｜目標」格式）、單元與驗收標準，並可保存課程版本。' },
   { id: 'env', k: ['環境', '網路', '設備', '線上', '實體', '課程時間', '分鐘'], q: '教學環境要怎麼設定？', go: 'environment',
@@ -276,7 +278,7 @@ bot.say = (text, ms = 7000) => {
 bot.react = (s, text, ms = 2600) => { bot.set(s, ms); if (text) bot.say(text); };
 bot.announce = (log) => {
   const t = `排程「${log.name}」已執行${log.alerts ? `，有 ${log.alerts} 項需要注意` : ''}。`;
-  bot.react(log.alerts ? 'surprise' : 'happy', t, 4000); EC.notify('workflow', t, log.status === 'partial' ? 'bad' : 'ok');
+  bot.react(log.alerts ? 'surprise' : 'happy', t, 4000); EC.fx?.play('notify'); EC.notify('workflow', t, log.status === 'partial' ? 'bad' : 'ok');
   EC.chatUI?.push({ who: 'bot', mode: 'sys', text: `${t}\n${log.lines.map(l => '• ' + l).join('\n')}`, buttons: [{ label: '查看排程紀錄', go: 'assistant' }] });
 };
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); if (bot.state === 'relax') bot.set('calm'); }, { passive: true }));

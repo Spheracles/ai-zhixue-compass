@@ -13,6 +13,27 @@
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
+<div class="intro" id="intro" role="presentation" aria-hidden="true">
+  <div class="intro-stars"></div>
+  <div class="intro-core">
+    <svg class="intro-compass" viewBox="0 0 200 200">
+      <circle class="ic-ring" cx="100" cy="100" r="86"/>
+      <circle class="ic-ticks" cx="100" cy="100" r="78"/>
+      <g class="ic-inner"><circle cx="100" cy="100" r="58" fill="none" stroke="#C6A26A" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 6"/>
+        <path d="M100 30v10M100 160v10M30 100h10M160 100h10" stroke="#C6A26A" stroke-width="2.4" stroke-linecap="round"/></g>
+      <text x="100" y="8" class="ic-n">N</text>
+      <g class="ic-needle"><path d="M100 46l9 54h-18z" fill="#C6A26A"/><path d="M100 154l-9-54h18z" fill="#FAF9F6"/><circle cx="100" cy="100" r="6" fill="#142D40" stroke="#C6A26A" stroke-width="2"/></g>
+    </svg>
+    <div class="intro-glow"></div>
+    <h1 class="intro-title"><span>A</span><span>I</span><span class="sp"></span><span>智</span><span>學</span><span>羅</span><span>盤</span></h1>
+    <p class="intro-sub">AI 自適應教學暨智慧備課自動化平台</p>
+    <div class="intro-bar"><i></i></div>
+    <p class="intro-load">正在準備您的教室…</p>
+  </div>
+  <img class="intro-ana" alt="" src="img/bot/wave.png">
+  <button class="intro-skip" type="button">略過 ›</button>
+</div>
+<script>try{if(JSON.parse(localStorage.getItem('aizx.fx.v1')||'{}').intro===false)document.getElementById('intro').hidden=true}catch(e){}</script>
 <header class="topbar">
   <button class="tbtn menuBtn" id="menuBtn" type="button" aria-label="開啟導覽列"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#dashboard" aria-label="AI 智學羅盤 首頁">
@@ -28,6 +49,7 @@
   <span class="brand-sub">AI 自適應教學暨智慧備課自動化平台</span>
   <span class="top-spacer"></span>
   <span class="chips-top" id="statusChips"></span>
+  <button class="tbtn" id="fxBtn" type="button" data-popbtn aria-label="聲音與動畫設定"></button>
   <button class="tbtn" id="bellBtn" type="button" aria-label="通知" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span class="dotn" id="bellN" hidden></span></button>
   <button class="tbtn" id="helpBtn" type="button" aria-label="使用說明"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.5M12 17h.01"/></svg></button>
   <button class="userbtn" id="userBtn" type="button" aria-haspopup="true"><span class="avatar" id="userAv" style="width:38px;height:38px">師</span><span class="nm" id="userNm">教師</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -40,7 +62,7 @@
     <svg class="side-deco" viewBox="0 0 200 200" aria-hidden="true"><g stroke="#C6A26A" fill="none"><circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="45" stroke-dasharray="3 6"/><path d="M100 10v180M10 100h180M36 36l128 128M164 36L36 164" stroke-width=".6"/><path d="M100 20l10 80-10 80-10-80z" fill="#C6A26A" fill-opacity=".5"/></g></svg>
   </aside>
   <div class="scrim" id="scrim" hidden></div>
-  <div class="main"><main id="main" tabindex="-1"></main></div>
+  <div class="main"><main id="main" tabindex="-1"></main><div class="pg-sweep" id="pgSweep" aria-hidden="true"><i></i></div></div>
 </div>
 
 <div class="ana" id="anaDock" data-state="calm">
@@ -94,5 +116,6 @@
 <script src="js/p_system.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ana_dock.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
