@@ -475,14 +475,6 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 #main.pg-enter .card,#main.pg-enter .strip>*{animation:cardIn .5s cubic-bezier(.2,.75,.25,1) both}
 #main.pg-enter .card:nth-of-type(2){animation-delay:.04s}#main.pg-enter .card:nth-of-type(3){animation-delay:.08s}#main.pg-enter .card:nth-of-type(4){animation-delay:.12s}#main.pg-enter .card:nth-of-type(n+5){animation-delay:.16s}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.pg-sweep{position:fixed;top:var(--topH);bottom:0;left:var(--sideW);right:0;pointer-events:none;overflow:hidden;z-index:30;display:none}
-.pg-sweep.run{display:block}
-.pg-sweep i{position:absolute;top:-20%;bottom:-20%;left:0;width:180px;transform:translateX(-260px) skewX(-18deg);background:linear-gradient(90deg,rgba(198,162,106,0),rgba(198,162,106,.28) 40%,rgba(242,217,160,.55) 50%,rgba(124,196,255,.22) 62%,rgba(124,196,255,0));animation:sweep .62s cubic-bezier(.5,0,.3,1) forwards}
-.pg-sweep i::after{content:'';position:absolute;top:calc(20% + 70px);left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:2px solid #C6A26A;background:conic-gradient(from 0deg,#C6A26A 0 12%,transparent 12% 50%,#FAF9F6 50% 62%,transparent 62%);transform:skewX(18deg) rotate(0);animation:needleSpin .62s linear forwards;box-shadow:0 0 12px rgba(198,162,106,.6)}
-@keyframes sweep{to{transform:translateX(calc(100vw + 80px)) skewX(-18deg)}}
-@keyframes needleSpin{to{transform:skewX(18deg) rotate(540deg)}}
-@media (max-width:960px){.pg-sweep{left:0}}
-
 /* ===== 聲音設定面板 ===== */
 .fx-panel{display:flex;flex-direction:column;gap:8px;min-width:250px;padding:4px 2px}
 .fx-panel .switch{align-items:flex-start}
@@ -492,4 +484,9 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 @media (prefers-reduced-motion:reduce){
   .intro *{animation-duration:.01s!important;animation-delay:0s!important}
   #main.pg-enter,#main.pg-enter .card,#main.pg-enter .strip>*{animation:none}
-  .pg-sweep{display:none!important}}
+  .pg-curl{display:none!important}}
+/* 翻頁轉場（右下 → 左上） */
+.pg-curl{position:fixed;z-index:35;pointer-events:none;overflow:hidden}
+.pg-curl-old{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
+.pg-curl canvas{position:absolute;left:0;top:0}
+@media print{.pg-curl{display:none}}

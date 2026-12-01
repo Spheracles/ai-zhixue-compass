@@ -55,6 +55,7 @@ function noise({ at = 0, dur = .3, from = 500, to = 3000, vol = .2, q = 1.2 } = 
 /* 音效表 */
 const SFX = {
   click: () => tone(1650, { dur: .03, type: 'triangle', vol: .12 }),
+  page: () => { noise({ dur: .42, from: 900, to: 4200, vol: .14, q: .7 }); noise({ at: .05, dur: .22, from: 2600, to: 1200, vol: .07, q: 1.5 }); tone(140, { at: .36, dur: .06, vol: .1, type: 'triangle' }); },
   nav: () => { noise({ dur: .32, from: 500, to: 2600, vol: .16 }); tone(N(88), { at: .1, dur: .16, vol: .12 }); tone(N(95), { at: .17, dur: .22, vol: .09 }); },
   success: () => [84, 88, 91, 96].forEach((n, i) => tone(N(n), { at: i * .07, dur: .16, vol: .17 })),
   error: () => { tone(330, { dur: .14, type: 'triangle', vol: .2, to: 220 }); tone(247, { at: .12, dur: .2, type: 'triangle', vol: .17, to: 165 }); },
@@ -141,13 +142,74 @@ fx.intro = (force) => {
   const k = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { finish(); document.removeEventListener('keydown', k); } }; document.addEventListener('keydown', k);
 };
 
-/* ========== 換頁轉場：內容浮現＋金色羅盤掃描光帶 ========== */
-fx.pageEnter = (route) => {
-  if (!fx.cfg.trans || $('#intro') && !$('#intro').hidden) return;
-  const main = $('#main'), sw = $('#pgSweep');
-  main.classList.remove('pg-enter'); void main.offsetWidth; main.classList.add('pg-enter');
-  if (sw && !reduce) { sw.classList.remove('run'); void sw.offsetWidth; sw.classList.add('run'); }
-  fx.play('nav');
+/* ========== 換頁轉場：從右下角往左上角翻捲頁面 ========== */
+/* 換頁前先複製目前畫面（capture），新頁面畫好後把舊頁面蓋在上面捲走 */
+fx.capture = () => {
+  if (!fx.cfg.trans || reduce || ($('#intro') && !$('#intro').hidden)) return null;
+  const main = $('#main'), r = main.getBoundingClientRect(), cs = getComputedStyle(main);
+  if (!r.width || !main.firstElementChild) return null;
+  const clone = main.cloneNode(true);
+  // 2D 圖表的 canvas 內容不會被複製，手動畫過去
+  const src = main.querySelectorAll('canvas'), dst = clone.querySelectorAll('canvas');
+  src.forEach((c, k) => { try { const d = dst[k]; d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); } catch (e) {} });
+  clone.removeAttribute('id'); clone.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  clone.setAttribute('aria-hidden', 'true'); clone.setAttribute('inert', '');
+  clone.style.cssText = `position:absolute;margin:0;box-sizing:border-box;width:${r.width}px;padding:${cs.padding};max-width:none;pointer-events:none`;
+  return { clone, r, bg: getComputedStyle(document.body).backgroundColor };
+};
+let curlRun = null;
+fx.pageEnter = (route, snap) => {
+  if (!fx.cfg.trans || ($('#intro') && !$('#intro').hidden)) return;
+  fx.play('page');
+  const main = $('#main');
+  if (!snap) { main.classList.remove('pg-enter'); void main.offsetWidth; main.classList.add('pg-enter'); return; }
+  if (curlRun) curlRun.stop();
+  const top = Math.max(snap.r.top, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topH')) || 64, 0);
+  const left = Math.max(0, snap.r.left), W = innerWidth - left, H = innerHeight - top;
+  const ov = document.createElement('div'); ov.className = 'pg-curl'; ov.style.cssText = `left:${left}px;top:${top}px;width:${W}px;height:${H}px`;
+  const page = document.createElement('div'); page.className = 'pg-curl-old'; page.style.background = snap.bg;
+  snap.clone.style.left = (snap.r.left - left) + 'px'; snap.clone.style.top = (snap.r.top - top) + 'px'; page.appendChild(snap.clone);
+  const cv = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `width:${W}px;height:${H}px`;
+  ov.append(page, cv); document.body.appendChild(ov);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const clipRect = (c, keepBelow) => { // 長方形與半平面 x+y≤c（keepBelow）或 ≥c 的交集
+    const pts = [[0, 0], [W, 0], [W, H], [0, H]], out = [], f = ([x, y]) => keepBelow ? c - (x + y) : (x + y) - c;
+    for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
+    return out; };
+  const path = (pts) => { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  const dur = fx.curlDur || 780, t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let raf = 0;
+  const frame = (now) => {
+    const p = Math.min(1, (now - t0) / dur), d = ease(p) * (W + H) * 1.02, c = W + H - d;
+    // 舊頁面剩下的部分
+    const keep = clipRect(c, true);
+    page.style.clipPath = keep.length ? `polygon(${keep.map(([x, y]) => `${x}px ${y}px`).join(',')})` : 'polygon(0 0,0 0,0 0)';
+    g.clearRect(0, 0, W, H);
+    if (d > 0 && c > -40) {
+      const cut = clipRect(c, false), flap = cut.map(([x, y]) => [c - y, c - x]);
+      const w = Math.min(70, d * .35);
+      // 新頁面上、摺線旁的陰影
+      g.save(); path(cut); g.clip();
+      const sg = g.createLinearGradient(c / 2, c / 2, c / 2 + w, c / 2 + w); sg.addColorStop(0, 'rgba(20,45,64,.28)'); sg.addColorStop(1, 'rgba(20,45,64,0)');
+      g.fillStyle = sg; g.fillRect(0, 0, W, H); g.restore();
+      // 翻起來的紙背（帶投影）
+      if (flap.length) {
+        g.save(); g.shadowColor = 'rgba(10,24,36,.38)'; g.shadowBlur = 26; g.shadowOffsetX = -6; g.shadowOffsetY = -6;
+        path(flap); g.fillStyle = '#E9E3D6'; g.fill(); g.restore();
+        g.save(); path(flap); g.clip();
+        const fx0 = c / 2, fy0 = c / 2, L = Math.max(30, d * .7);
+        const bg = g.createLinearGradient(fx0, fy0, fx0 - L, fy0 - L);
+        bg.addColorStop(0, '#C9BFAE'); bg.addColorStop(.12, '#F7F3EA'); bg.addColorStop(.45, '#EFE9DD'); bg.addColorStop(1, '#D8CFBF');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(198,162,106,.55)'; g.lineWidth = 1.5; path(flap); g.stroke();
+        g.restore();
+      }
+    }
+    if (p < 1) raf = requestAnimationFrame(frame); else stop();
+  };
+  const stop = () => { cancelAnimationFrame(raf); ov.remove(); curlRun = null; };
+  curlRun = { stop }; raf = requestAnimationFrame(frame);
 };
 
 /* ========== 掛到既有介面 ========== */

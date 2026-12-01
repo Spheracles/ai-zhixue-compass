@@ -57,9 +57,10 @@ $('#nav').addEventListener('click', e => {
 });
 EC.render = () => {
   const r = route(), main = $('#main'), pg = EC.P[r]; EC._routeKey = r;
+  const snap = r !== lastRoute && lastRoute !== null ? EC.fx?.capture() : null;
   try { main.innerHTML = pg.render(); pg.after && pg.after(); } catch (err) { console.error(err); main.innerHTML = `<div class="card"><p class="note bad">這個頁面發生錯誤：${esc(err.message)}</p><button class="btn" data-go="dashboard">回到教學總覽</button></div>`; }
   document.title = `${pg.title}｜AI 智學羅盤`; renderNav(r); EC.renderStatus();
-  if (r !== lastRoute) { if (lastRoute !== null) EC.fx?.pageEnter(r); lastRoute = r; if (r !== 'environment') window.scrollTo(0, 0); main.focus({ preventScroll: true }); $('#app').classList.remove('open'); $('#scrim').hidden = true; }
+  if (r !== lastRoute) { if (lastRoute !== null) EC.fx?.pageEnter(r, snap); lastRoute = r; if (r !== 'environment') window.scrollTo(0, 0); main.focus({ preventScroll: true }); $('#app').classList.remove('open'); $('#scrim').hidden = true; }
 };
 window.addEventListener('hashchange', EC.render);
 $('#collapseBtn').onclick = () => { EC.S.settings.sideMini = !EC.S.settings.sideMini; EC.applyTheme(); EC.markDirty(); };
