@@ -526,3 +526,27 @@ pre.code{background:var(--surface2);border-radius:10px;padding:12px;overflow:aut
 .cp-body{padding:10px 14px 12px}
 .cp-flow{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px}
 .cp-tier{border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:8px 10px;background:var(--surface2)}
+
+/* PWA：瀏海、底部手勢區、鍵盤、窄螢幕與狀態列 */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);--pwa-banner:0px}
+.topbar{height:calc(var(--topH) + var(--safe-top));padding-top:var(--safe-top);padding-left:max(10px,var(--safe-left));padding-right:max(10px,var(--safe-right))}
+.side{top:calc(var(--topH) + var(--safe-top));padding-bottom:var(--safe-bottom)}
+.main{padding-top:calc(var(--topH) + var(--safe-top) + var(--pwa-banner));padding-left:var(--safe-left);padding-right:var(--safe-right)}
+main{padding-bottom:calc(100px + var(--safe-bottom))}
+html{scroll-padding-top:calc(84px + var(--safe-top) + var(--pwa-banner))}
+.pwa-top{flex-shrink:0}.pwa-dot{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#e4b66c;border:1px solid #142D40}
+.pwa-banner{position:fixed;z-index:49;top:calc(var(--topH) + var(--safe-top));left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#f8e8c7;color:#142D40;padding:6px max(12px,var(--safe-right)) 6px max(12px,var(--safe-left));font-size:13px;line-height:1.4;box-shadow:0 1px 4px #0002}
+.pwa-banner[hidden]{display:none}.pwa-banner .btn{flex:none;color:#142D40;background:#fff9eb;border:1px solid #b88e52}
+.grid>*{min-width:0}.tbl-wrap,.tabbar{max-width:100%;overscroll-behavior-inline:contain}.modal{max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))}
+@media(max-width:600px){
+ .topbar{gap:2px}.topbar .brand{gap:4px}.brand-name{font-size:17px}.topbar .logo{width:30px;height:30px}.topbar .tbtn{width:40px;min-height:44px;flex-shrink:0}.userbtn{padding:2px;flex-shrink:0}.userbtn .avatar{width:30px!important;height:30px!important}.userbtn>svg{display:none}.topbar .top-spacer{flex:1 1 0}.topbar #helpBtn{display:none}
+ .btn,.iconbtn,.sub a{min-height:44px}input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}.selbox{white-space:normal;flex-wrap:wrap;max-width:100%}.selbox select{min-width:0;max-width:100%}.ph-r{width:100%}.g5,.g4.keep2{grid-template-columns:repeat(2,minmax(0,1fr))}.assist{left:max(6px,var(--safe-left))!important;right:max(6px,var(--safe-right))!important;width:auto!important;bottom:calc(8px + var(--safe-bottom) + var(--keyboard-offset,0px))!important;max-height:calc(var(--visual-h,100dvh) - var(--safe-top) - 75px);height:calc(var(--visual-h,100dvh) - var(--safe-top) - 75px)!important}.assist-log{min-height:0}.ana{bottom:calc(10px + var(--safe-bottom))}.modal-bg{padding:max(10px,var(--safe-top)) max(10px,var(--safe-right)) max(10px,var(--safe-bottom)) max(10px,var(--safe-left))}
+}
+@media(max-width:360px){.topbar #fxBtn{display:none}.topbar .brand-name{font-size:16px}.g5,.g4.keep2{grid-template-columns:minmax(0,1fr)}}
+@media print{.pwa-banner,.pwa-top{display:none!important}.main{padding-top:0}}
+/* 舊版瀏覽器未支援 light-dark() 時仍可讀取內容 */
+@supports not (color:light-dark(white,black)){
+ :root{--bg:#F4F2EC;--surface:#fff;--surface2:#F3F1EA;--surface3:#EDF2F6;--ink:#142D40;--muted:#5B6873;--line:#E4DED1;--primary:#29465B;--blue:#2F6FA8;--blue-soft:#E8F0F8;--gold:#9A7640;--gold-soft:#F8F0DF;--ok:#2B826E;--ok-bg:#E4F4EE;--warn:#A8701F;--warn-bg:#FCF1DF;--bad:#B04A4A;--bad-bg:#F9E7E7}
+ :root[data-ui=dark]{--bg:#0B1822;--surface:#12283A;--surface2:#183349;--surface3:#1C3B52;--ink:#EEF1F3;--muted:#A9B8C4;--line:#284558;--primary:#9DC0DA;--blue:#8DB9E0;--blue-soft:#1C3B52;--gold:#D9BA86;--gold-soft:#3A3222;--ok:#5CC4A9;--ok-bg:#163A33;--warn:#E5B46A;--warn-bg:#3D2F19;--bad:#E58C8C;--bad-bg:#3F2224}
+ @media(prefers-color-scheme:dark){:root:not([data-ui]){--bg:#0B1822;--surface:#12283A;--surface2:#183349;--surface3:#1C3B52;--ink:#EEF1F3;--muted:#A9B8C4;--line:#284558;--primary:#9DC0DA;--blue:#8DB9E0;--blue-soft:#1C3B52;--gold:#D9BA86;--gold-soft:#3A3222;--ok:#5CC4A9;--ok-bg:#163A33;--warn:#E5B46A;--warn-bg:#3D2F19;--bad:#E58C8C;--bad-bg:#3F2224}}
+}

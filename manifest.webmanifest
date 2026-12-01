@@ -1,0 +1,74 @@
+{
+  "id": "./",
+  "name": "AI 智學羅盤｜EduCompass AI",
+  "short_name": "智學羅盤",
+  "description": "AI 自適應教學暨智慧備課自動化平台",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#142D40",
+  "theme_color": "#142D40",
+  "icons": [
+    {
+      "src": "img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "教學總覽",
+      "url": "./#dashboard",
+      "icons": [
+        {
+          "src": "img/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "學習回饋",
+      "url": "./#feedback",
+      "icons": [
+        {
+          "src": "img/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "智慧備課",
+      "url": "./#planning",
+      "icons": [
+        {
+          "src": "img/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "課程規劃中心",
+      "url": "./#courseplan",
+      "icons": [
+        {
+          "src": "img/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

@@ -465,12 +465,40 @@ EC.parseCSV = (text) => {
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.filter(r => r.some(x => String(x).trim() !== ''));
 };
-let xlsxLoading = null;
-EC.loadXLSX = () => xlsxLoading || (xlsxLoading = new Promise((res, rej) => {
-  if (window.XLSX) return res(window.XLSX);
-  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  s.onload = () => res(window.XLSX); s.onerror = () => { xlsxLoading = null; rej(new Error('Excel 解析套件載入失敗，請將檔案另存為 CSV 後匯入。')); }; document.head.appendChild(s);
-}));
+// 僅讀取 XLSX 首張工作表的儲存格值，不執行公式、巨集或外部連結。
+EC.readXLSX = async file => {
+  if (file.size > 5 * 1024 * 1024) throw new Error('XLSX 上限 5 MB，較大檔案請另存 CSV。');
+  const Z = await EC.loadVendor('zip'), zip = await Z.loadAsync(await file.arrayBuffer());
+  const xml = async path => {
+    const entry = zip.file(path); if (!entry) throw new Error('XLSX 缺少必要檔案：' + path);
+    if ((entry._data?.uncompressedSize || 0) > 12 * 1024 * 1024) throw new Error('XLSX 解壓縮資料過大，請另存 CSV。');
+    const raw = await entry.async('string'); if (raw.length > 12 * 1024 * 1024 || /<!DOCTYPE|<!ENTITY/i.test(raw)) throw new Error('不支援此 XML 格式或大小。');
+    const doc = new DOMParser().parseFromString(raw, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('XLSX XML 格式錯誤。'); return doc;
+  };
+  const nodes = (doc, tag) => Array.from(doc.getElementsByTagNameNS('*', tag));
+  const text = (doc, tag) => nodes(doc, tag).map(e => e.textContent).join('');
+  const wb = await xml('xl/workbook.xml'), sheet = nodes(wb, 'sheet')[0]; if (!sheet) throw new Error('找不到工作表。');
+  const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id') || sheet.getAttribute('r:id');
+  const rels = await xml('xl/_rels/workbook.xml.rels'), rel = nodes(rels,'Relationship').find(x => x.getAttribute('Id') === rid);
+  if (!rel || rel.getAttribute('TargetMode') === 'External') throw new Error('不支援外部工作表。');
+  const target = rel.getAttribute('Target') || '', path = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  if (!/^xl\/worksheets\/[\w.-]+\.xml$/.test(path)) throw new Error('不支援工作表路徑。');
+  const shared = zip.file('xl/sharedStrings.xml') ? nodes(await xml('xl/sharedStrings.xml'), 'si').map(e => text(e,'t')) : [];
+  const rows = [], doc = await xml(path);
+  for (const row of nodes(doc,'row')) {
+    if (rows.length >= 10000) throw new Error('XLSX 超過 10,000 列，請拆分檔案。');
+    const values = []; let col = 0;
+    for (const c of nodes(row,'c')) {
+      const ref = (c.getAttribute('r') || '').match(/^[A-Z]+/); if (ref) col = [...ref[0]].reduce((n,k)=>n*26+k.charCodeAt(0)-64,0)-1;
+      if (col >= 256) throw new Error('XLSX 超過 256 欄，請縮減欄位。');
+      const typ = c.getAttribute('t'), v = text(c,'v');
+      values[col++] = typ === 's' ? (shared[Number(v)] ?? '') : typ === 'inlineStr' ? text(c,'t') : typ === 'e' ? '' : v;
+    }
+    const filled = Array.from({length:values.length},(_,i)=>values[i] ?? ''); if (filled.some(v=>v!=='')) rows.push(filled);
+  }
+  if (!rows.length) throw new Error('第一張工作表沒有資料。'); return rows;
+};
 EC.readTable = async (file) => {
   const name = file.name.toLowerCase();
   if (name.endsWith('.json')) {
@@ -479,10 +507,8 @@ EC.readTable = async (file) => {
     const head = [...new Set(arr.flatMap(o => Object.keys(o || {})))];
     return [head, ...arr.map(o => head.map(h => o?.[h] ?? ''))];
   }
-  if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
-    const X = await EC.loadXLSX(); const wb = X.read(await file.arrayBuffer(), { type: 'array' });
-    return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
-  }
+  if (name.endsWith('.xlsx')) return EC.readXLSX(file);
+  if (name.endsWith('.xls')) throw new Error('舊版 .xls 請另存為 .xlsx 或 CSV 後匯入。');
   return EC.parseCSV(await file.text());
 };
 EC.IMPORT_FIELDS = {

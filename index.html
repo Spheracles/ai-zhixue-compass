@@ -2,13 +2,17 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="AI 智學羅盤：AI 自適應教學暨智慧備課自動化平台。讓每一次教學回饋，都成為下一堂課的方向。">
 <title>AI 智學羅盤</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23142D40'/%3E%3Ccircle cx='24' cy='21' r='11' fill='none' stroke='%23C6A26A' stroke-width='2.5'/%3E%3Cpath d='M24 11l3.5 10h-7z' fill='%23C6A26A'/%3E%3Cpath d='M24 31l-3.5-10h7z' fill='%23FAF9F6'/%3E%3Cpath d='M8 37c5-2.5 11-2.5 16 0 5-2.5 11-2.5 16 0v4c-5-2.5-11-2.5-16 0-5-2.5-11-2.5-16 0z' fill='%23FAF9F6'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icons/icon-180.png">
+<meta name="theme-color" content="#142D40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="智學羅盤">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -49,12 +53,14 @@
   <span class="brand-sub">AI 自適應教學暨智慧備課自動化平台</span>
   <span class="top-spacer"></span>
   <span class="chips-top" id="statusChips"></span>
+  <button class="tbtn pwa-top" id="pwaInstall" type="button" aria-label="安裝與離線狀態" title="安裝與離線狀態"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="pwaDot" class="pwa-dot" hidden></span></button>
   <button class="tbtn" id="fxBtn" type="button" data-popbtn aria-label="聲音與動畫設定"></button>
   <button class="tbtn" id="bellBtn" type="button" aria-label="通知" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span class="dotn" id="bellN" hidden></span></button>
   <button class="tbtn" id="helpBtn" type="button" aria-label="使用說明"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.5M12 17h.01"/></svg></button>
   <button class="userbtn" id="userBtn" type="button" aria-haspopup="true"><span class="avatar" id="userAv" style="width:38px;height:38px">師</span><span class="nm" id="userNm">教師</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></button>
 </header>
 
+<div id="pwaBanner" class="pwa-banner" role="status" hidden><span id="pwaBannerText"></span><button type="button" id="pwaBannerAction" class="btn sm" hidden>查看</button></div>
 <div class="app" id="app">
   <aside class="side" id="side" aria-label="主要導覽">
     <div class="side-top"><button type="button" id="collapseBtn" aria-label="收合導覽列" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button></div>
@@ -122,5 +128,6 @@
 <script src="js/app.js"></script>
 <script src="js/ana_dock.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

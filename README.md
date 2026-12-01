@@ -6,6 +6,15 @@
 
 AI 智學羅盤是一個給教師使用的教學工作站：建立班級與課程、蒐集班級層級的學習回饋、由程式規則判斷下一堂課的難度（Lv.1–Lv.5），再生成 22 段完整教案、簡報、學習單與作業，最後由教師審核後正式採用。
 
+## PWA v4｜安裝與離線使用
+
+- 部署完整資料夾到 HTTPS 網站（例如原 GitHub Pages）；直接雙擊 index.html 不能安裝 PWA。
+- Android：Chrome 選單 → 安裝應用程式；iPhone／iPad：Safari 分享 → 加入主畫面（如有「以網頁 App 開啟」請啟用）；Windows／Mac：Chrome／Edge 安裝，或支援版本 Safari 加入 Dock。
+- 首次連網開啟，等待右上角安裝中心顯示所有離線資源已就緒。離線可使用本機資料、規則式分析、課程規劃、備課及本機匯出。
+- 跨裝置資料不會自動同步；請使用 JSON 備份／還原。遠端 AI、背景排程及多人權限需另建後端。
+- 本機開發：在資料夾執行 `python -m http.server 8000`（Windows 也可用 `py -m http.server 8000`），用電腦瀏覽器開啟 `http://localhost:8000`。手機連線部署的 HTTPS 網址，不是電腦的 localhost。
+- 修改任何網站資源後，請執行 `python scripts/build-sw.py` 再部署，以更新快取版本。
+
 ## 線上使用
 
 部署到 GitHub Pages 後的網址：`https://spheracles.github.io/ai-zhixue-compass/`
@@ -138,4 +147,8 @@ tests/                引擎單元測試
 | [docx](https://github.com/dolanmiu/docx) | 9.8.1 | MIT | 匯出 Word |
 | [JSZip](https://github.com/Stuk/jszip) | 3.x | MIT（或 GPLv3 雙授權，本專案採 MIT） | 打包教學資源包 |
 
-授權全文見 `vendor/` 資料夾。Excel 匯入時會從 cdnjs 載入 SheetJS。
+授權全文見 `vendor/` 資料夾。Excel 改為本機 JSZip 基礎 XLSX 讀取，僅首張工作表的儲存值；舊版 XLS 或複雜格式請轉 CSV。
+
+## 離線快取故障排除
+
+若安裝中心顯示資源不完整，請先連網並檢查更新，確認部署包含所有資料夾。若仍無法恢復，先下載並驗證 JSON 備份（包含課程規劃、班級紀錄），才可依瀏覽器設定清除該站的網站資料、重新開啟並等待離線資源齊全，最後還原備份。清除網站資料可能刪除同一網站來源的其他應用資料；不確定時勿清除。

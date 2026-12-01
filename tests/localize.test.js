@@ -77,6 +77,9 @@ t('norm units rebuilt', n.units.length>=1 && n.units[0].from===1);
  t('apply locale', D.locale.place==='澎湖縣');
  // ---- 正規化保留
  const S2=EC.normalize(JSON.parse(J(EC.S))); t('normalize keeps', S2.coursePlans.length===EC.S.coursePlans.length && S2.classes[0].tiering.confirmed && S2.classes[0].locale.type==='都會區');
+ const restored=EC.validateBackup(EC.backupJSON());
+ t('JSON backup preserves course plans', restored.coursePlans.some(x=>x.id===cp2.id));
+ t('JSON backup preserves locale and tiers', restored.classes.find(x=>x.id===D.id).locale.place==='澎湖縣' && restored.classes.find(x=>x.id===A.id).tiering.confirmed);
  // ---- Word parts
  const parts=EC.coursePlanParts(cp2); t('docx parts', parts.some(p=>p.h3&&/第 1 堂/.test(p.h3)) && parts[0].h);
  console.log(`localize tests: ${pass} passed, ${fail} failed`); process.exit(fail?1:0);

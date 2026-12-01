@@ -134,9 +134,10 @@ EC.save = async (manual = false) => {
     if (fail) { okCloud = false; store.error = store.error || ('雲端儲存失敗：' + (fail.reason?.code || fail.reason?.message || '未知錯誤')); }
     store.saving = false;
   }
-  if (okCloud !== false) { dirty.meta = false; dirty.classes.clear(); dirty.removed.clear(); }
-  store.lastSaved = nowISO();
-  if (manual) EC.toast(okCloud === true ? '已儲存到雲端（僅限本人可讀）' : okLocal ? '已儲存到此瀏覽器' : '此環境無法保存，請使用 JSON 備份', okCloud === false ? 'bad' : 'ok');
+  if (okCloud === true || (okCloud === null && okLocal)) { dirty.meta = false; dirty.classes.clear(); dirty.removed.clear(); }
+  if (!okLocal && okCloud !== true) store.error = store.error || '本機儲存失敗（容量不足或遭瀏覽器限制），請立即匯出 JSON 備份。';
+  if (okLocal || okCloud === true) store.lastSaved = nowISO();
+  if (manual) EC.toast(okCloud === true ? '已儲存到雲端（僅限本人可讀）' : okLocal ? '已儲存到此瀏覽器' : '此環境無法保存，請使用 JSON 備份', okCloud === false || (!okLocal && okCloud !== true) ? 'bad' : 'ok');
   EC.renderStatus && EC.renderStatus();
   return { okLocal, okCloud };
 };

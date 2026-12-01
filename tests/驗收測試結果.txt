@@ -1,0 +1,79 @@
+=== engine.test.js ===
+pass 209 fail 0
+=== assistant.test.js ===
+assistant tests: 81 passed, 0 failed
+=== localize.test.js ===
+localize tests: 48 passed, 0 failed
+=== pwa.test.js ===
+PASS manifest standalone, relative scope and id
+PASS manifest language and theme
+PASS icon img/icons/icon-192.png
+PASS icon img/icons/icon-512.png
+PASS icon img/icons/maskable-512.png
+PASS iOS metadata
+PASS manifest and registration script
+PASS no external stylesheet or script
+PASS all listed assets precached
+PASS HTML resource img/icons/icon.svg
+PASS HTML resource img/icons/icon-180.png
+PASS HTML resource css/app.css
+PASS HTML resource img/bot/wave.png
+PASS HTML resource img/bot/front.png
+PASS HTML resource img/bot/calm.png
+PASS HTML resource js/core.js
+PASS HTML resource js/charts.js
+PASS HTML resource js/engines.js
+PASS HTML resource js/students.js
+PASS HTML resource js/localize.js
+PASS HTML resource js/planner.js
+PASS HTML resource js/ai.js
+PASS HTML resource js/ana3d.js
+PASS HTML resource js/bot.js
+PASS HTML resource js/demo.js
+PASS HTML resource js/ui.js
+PASS HTML resource js/p_dashboard.js
+PASS HTML resource js/p_wizard.js
+PASS HTML resource js/p_classes.js
+PASS HTML resource js/p_resources.js
+PASS HTML resource js/p_lessons.js
+PASS HTML resource js/p_feedback.js
+PASS HTML resource js/p_courseplan.js
+PASS HTML resource js/p_compare.js
+PASS HTML resource js/p_students.js
+PASS HTML resource js/p_analysis.js
+PASS HTML resource js/p_difficulty.js
+PASS HTML resource js/p_planning.js
+PASS HTML resource js/p_workflow.js
+PASS HTML resource js/p_assistant.js
+PASS HTML resource js/p_teacher.js
+PASS HTML resource js/p_system.js
+PASS HTML resource js/app.js
+PASS HTML resource js/ana_dock.js
+PASS HTML resource js/fx.js
+PASS HTML resource js/pwa.js
+PASS offline vendor ZIP
+PASS offline vendor Word/PPTX
+PASS activate claims clients
+PASS other app cache untouched
+PASS old cache cleanup
+PASS offline navigation https://example.test/ai-zhixue-compass/
+PASS offline navigation https://example.test/ai-zhixue-compass/index.html?x=1
+PASS offline JS
+PASS private/unlisted request not intercepted https://outside.test/a
+PASS private/unlisted request not intercepted https://example.test/ai-zhixue-compass/api/teacher
+PASS private/unlisted request not intercepted https://example.test/ai-zhixue-compass/index.html
+PASS no network for cached files
+PASS cache probe reports all assets present
+PASS cache probe detects missing asset
+PASS latest v3 module cached js/localize.js
+PASS latest v3 module cached js/p_courseplan.js
+PASS latest v3 module cached js/p_compare.js
+PASS course planning app shortcut
+PASS no activation without update command
+PASS explicit update command
+PASS failed cache rolled back
+PASS quota failure remains unsaved
+PASS retry clears unsaved
+PWA checks: 69 passed
+HTTP static subdirectory: 63 checks passed
+JavaScript syntax: all js/*.js and sw.js passed
