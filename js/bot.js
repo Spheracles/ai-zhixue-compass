@@ -50,6 +50,10 @@ EC.HELP_KB = [
     a: '那是 PowerPoint 簡報（.pptx）被 iPhone／iPad 當成壓縮檔自動解開後的內部零件，本身不能直接使用，可以刪除。網站已修正這個問題，請重新下載：在「智慧備課中心」按「下載簡報」，取得的 .pptx 檔可以用 Keynote、PowerPoint 或 Google 簡報開啟。想要圖片版，可以按「教學圖卡」下載 PNG 圖片。' },
   { id: 'cards', k: ['圖卡', '字卡', '教學卡', '圖片', 'png', '列印', '印出來'], q: '可以下載教學圖卡嗎？', go: 'planning',
     a: '可以。在「智慧備課中心」選好教案後按「教學圖卡」，會把這堂課做成 8–9 張 1080×1350 的圖片：主題、學習目標、課堂流程、重點整理、基礎／標準／挑戰任務、隨堂檢核與課後作業。可以單張下載、全部打包成 ZIP，或下載列印用網頁（每頁 2 張）。課程規劃中心每一堂也有「教學圖卡」按鈕，還能一次下載整門課的圖卡。' },
+  { id: 'content', k: ['課堂內容', '完整內容', '直接上課', '只有方向', '方向', '拆機', '拆解', '步驟', '照片', '圖文', '講義', '第二堂', '下一堂'], q: '可以直接產生上課用的完整內容嗎？', go: 'planning',
+    a: '可以。在「智慧備課中心」按「一鍵智慧備課」，第一個分頁「課堂內容（圖文）」就是可以直接上課的教材：完整講解、關鍵詞、一步一步的拆解步驟、常見錯誤、三級練習、隨堂測驗與答案。每一步都能放您自己拍的照片，再按「教學圖卡」「下載簡報」或「學生講義」就會自動排版。上完課到「學習回饋中心」輸入回饋，下一堂再按「一鍵智慧備課」，內容會依回饋自動調整（例如加強複習、步驟拆更細，或加深挑戰）。完整內容需要 AI：在 Claude 中可直接使用；在 GitHub 網站或 App 中，請到「系統設定中心」設定您自己的 Claude API 金鑰，沒有金鑰時只會產生範本架構。' },
+  { id: 'apikey', k: ['api', '金鑰', 'key', '連接ai', '連 ai', '沒有ai', '規則式', '範本'], q: '在 GitHub 網站或 App 上怎麼使用 AI？', go: 'system',
+    a: '到「系統設定中心 › Claude AI」輸入您自己的 Claude API 金鑰（在 console.anthropic.com 建立），選擇模型後按「儲存並連線」。金鑰只存在這台裝置，不會進入備份或同步；費用由您的 API 帳戶計算。設定後，課堂內容、教案、分析與 AnA. 對話都會改由 Claude 產生。' },
   { id: 'course', k: ['課程', '課綱', '單元', '學習目標', '版本'], q: '如何設定課程與單元？', go: 'courses',
     a: '在「教材資源庫 › 課程管理中心」設定課程名稱、總堂數、課綱（每行一堂，可用「主題｜目標」格式）、單元與驗收標準，並可保存課程版本。' },
   { id: 'env', k: ['環境', '網路', '設備', '線上', '實體', '課程時間', '分鐘'], q: '教學環境要怎麼設定？', go: 'environment',
@@ -343,8 +347,8 @@ bot.downloadIntent = (c, t) => {
   return { text: c ? `「${c.name}」還沒有教案。可以先產生一堂課的教案，或用課程規劃中心規劃整門課，兩者都能下載簡報和教學圖卡。` : '請先建立或選擇班級。', state: 'confused', buttons: [{ label: '到智慧備課中心產生教案', go: 'planning' }, { label: '規劃整門課', go: 'courseplan' }] };
 };
 EC.quick = {
-  slides: async () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; const done = EC.busy('產生 PowerPoint 中…'); try { await EC.download(`簡報_${c.code || 'class'}_第${p.lessonNo}堂.pptx`, await EC.exportPPTX(p, c), '簡報'); } catch (e) { EC.toast('PPTX 匯出失敗：' + e.message, 'bad'); } finally { done(); } },
-  cards: () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; EC.openCards(EC.cardsFromPlan(p, c), `${c.code || 'class'}_第${p.lessonNo}堂`, `${c.course.name || '課程'}｜${c.name}｜${p.title}`); },
+  slides: async () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; const done = EC.busy('產生 PowerPoint 中…'); try { await EC.download(`簡報_${c.code || 'class'}_第${p.lessonNo}堂.pptx`, p.content ? await EC.contentPPTX(p, c) : await EC.exportPPTX(p, c), '簡報'); } catch (e) { EC.toast('PPTX 匯出失敗：' + e.message, 'bad'); } finally { done(); } },
+  cards: () => { const c = EC.cls(), p = c?.plans?.[0]; if (!p) return; EC.openCards(p.content ? EC.contentCards(p, c) : EC.cardsFromPlan(p, c), `${c.code || 'class'}_第${p.lessonNo}堂`, `${c.course.name || '課程'}｜${c.name}｜${p.title}`); },
 };
 
 /* 規則式意圖（在 AI 與既有規則式指令之前先處理） */

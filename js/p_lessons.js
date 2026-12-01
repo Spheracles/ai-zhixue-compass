@@ -27,7 +27,7 @@ EC.page('lessons', {
       Object.assign(l, { status: 'done', date: l.date || EC.isoDay(), level: p ? p.level : (l.level || c.currentLevel) }); c.currentLevel = l.level; EC.audit('完成課堂', `第 ${no} 堂（Lv.${l.level}）`, c.id); EC.markDirty(c.id); EC.toast(`第 ${no} 堂已標記完成，請記得輸入學習回饋`, 'ok'); EC.render(); EC.runTrigger(c, 'onLessonComplete'); },
     reopenLesson: (el) => { const c = EC.cls(), l = c.lessons.find(x => x.no === Number(el.dataset.no)); if (l) { l.status = 'planned'; EC.audit('取消完成課堂', `第 ${l.no} 堂`, c.id); EC.markDirty(c.id); EC.render(); } },
     feedbackFor: (el) => { const c = EC.cls(), no = Number(el.dataset.no), f = c.feedback.find(x => x.lessonNo === no); if (f) EC.editFbModal(c, f); else { EC.ui.fbFocus = 'manual'; EC.ui.fbLesson = no; EC.go('feedback'); } },
-    openPlan: (el) => { EC.ui.planId = el.dataset.id; EC.ui.planEdit = false; EC.ui.planTab = 'plan'; EC.go('planning'); },
+    openPlan: (el) => { EC.ui.planId = el.dataset.id; EC.ui.planEdit = false; EC.ui.planTab = 'content'; EC.go('planning'); },
   },
 });
 }

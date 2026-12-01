@@ -151,7 +151,7 @@ $('#assistSugg').addEventListener('click', e => { const b = e.target.closest('[d
 $('#assistText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#assistForm').requestSubmit(); } });
 $('#assistLog').addEventListener('click', async e => {
   const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'), gl = e.target.closest('[data-golink]'), aq = e.target.closest('[data-askq]');
-  if (gl) { if (gl.dataset.golink === 'planning') EC.ui.planTab = 'plan'; EC.bot.set('walk', 1400); EC.go(gl.dataset.golink); if (window.innerWidth < 960) openAssist(false); return; }
+  if (gl) { if (gl.dataset.golink === 'planning') EC.ui.planTab = 'content'; EC.bot.set('walk', 1400); EC.go(gl.dataset.golink); if (window.innerWidth < 960) openAssist(false); return; }
   if (aq) { $('#assistText').value = aq.dataset.askq; $('#assistForm').requestSubmit(); return; }
   const qk = e.target.closest('[data-quick]'); if (qk) { EC.quick?.[qk.dataset.quick]?.(); return; }
   const id = ok?.dataset.ok || no?.dataset.no; if (!id) return; const msg = chat.find(m => (m.proposals || []).includes(id)); msg.res = msg.res || {};

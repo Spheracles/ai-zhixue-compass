@@ -4,7 +4,7 @@ const EC = window.EC, { esc, icon, isNum, round, pct, clamp, fmtDT, fmtDate, now
 const V = EC.V = {};
 EC.P = {}; EC.A = {}; EC.L = {};
 EC.page = (key, def) => { EC.P[key] = def; Object.assign(EC.A, def.acts || {}); Object.assign(EC.L, def.lives || {}); };
-EC.ui = { classQuery: '', classFilter: {}, classSel: null, classTab: 'all', classDetailTab: 'info', classPage: 1, classSort: 'updated', planId: null, planEdit: false, planTab: 'plan',
+EC.ui = { classQuery: '', classFilter: {}, classSel: null, classTab: 'all', classDetailTab: 'info', classPage: 1, classSort: 'updated', planId: null, planEdit: false, planTab: 'content',
   fbFocus: 'manual', fbPage: 1, fbFilter: {}, fbSel: new Set(), importState: null, nlState: null, analysisId: null, anaPeriod: 'all', anaScope: ['comp', 'quiz', 'practice'], execId: null, wfTab: 'flow', wfEdit: false,
   diffTab: 'sim', sim: null, simClass: null, teacherTab: 'pref', logFilter: '', resSel: null, scenarios: null };
 
@@ -222,8 +222,10 @@ EC.doPrep = async (instruction, opts = {}) => {
   const dd = { ...d, to: d.teacherOverride || d.to };
   const dup = c.plans.find(p => p.inputHash === EC.planInputHash(c, dd) && p.status !== 'rejected');
   if (dup && !instruction && !(await EC.confirm('已有相同輸入的教案', `「${esc(dup.title)}」使用相同的資料與設定生成。仍要再生成一份新的草稿嗎？`, { okText: '仍要生成' }))) { EC.ui.planId = dup.id; EC.go('planning'); return; }
-  const done = EC.busy(EC.ai.available('plan') ? 'Claude AI 生成教案中（約需 20–60 秒）…' : '規則式範本生成中…');
-  try { const p = await EC.generatePlan(c, dd, { instruction, variant: dup ? Date.now() % 3 : 0 }); EC.ui.planId = p.id; EC.ui.planEdit = false; EC.ui.planTab = opts.tab || 'plan'; EC.notify('plan', p.versions[0].note, p.mode === 'ai' ? 'ok' : ''); }
+  const done = EC.busy(EC.ai.available('plan') ? 'Claude AI 正在寫教案與課堂內容（約 30–90 秒）…' : '規則式範本生成中…');
+  try { const no = dd.lessonNo || EC.nextLessonNo(c), contentP = EC.buildContent(c, no, dd.to, { instruction }).catch(() => null);
+    const p = await EC.generatePlan(c, dd, { instruction, variant: dup ? Date.now() % 3 : 0 }); const ct = await contentP; if (ct) EC.attachContent(c, p, ct);
+    EC.ui.planId = p.id; EC.ui.planEdit = false; EC.ui.cEdit = false; EC.ui.planTab = opts.tab || 'content'; EC.notify('plan', p.versions[0].note, p.mode === 'ai' ? 'ok' : ''); }
   catch (e) { EC.toast('生成失敗：' + (e.message || e), 'bad'); }
   finally { done(); }
   EC.go('planning');

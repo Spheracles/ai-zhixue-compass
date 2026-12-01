@@ -26,6 +26,7 @@ Object.assign(EC, { uid, nowISO, fmtDate, fmtDT, isoDay, esc, clamp, isNum, avg,
 /* ---------- 圖示（線條風格，仿 Lucide） ---------- */
 const P = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>', dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   spark: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', env: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   bars: '<path d="M5 20V12M12 20V5M19 20v-9"/>', outcomes: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', analysis: '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',

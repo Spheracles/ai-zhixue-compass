@@ -110,17 +110,19 @@ EC.renderCard = async (s, i, n, footer) => {
   g.textAlign = 'right'; g.fillText(`${i + 1} / ${n}`, W - 80, H - 86); g.textAlign = 'left';
   return cv;
 };
+EC._cardKit = { W, H, FONT, C, wrap, rr, loadImg };
+const renderAny = async (s, i, n, f) => (EC.CARD_KINDS?.[s.kind] && await EC.CARD_KINDS[s.kind](s, i, n, f)) || EC.renderCard(s, i, n, f);
 const toBlob = cv => new Promise(res => cv.toBlob(b => res(b), 'image/png'));
 const safe = s => String(s).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
 
 /* ---------- 預覽與下載 ---------- */
 EC.openCards = async (specs, base, footer) => {
   const done = EC.busy('正在繪製教學圖卡…'); let cvs = [];
-  try { if (document.fonts?.ready) await document.fonts.ready; for (let i = 0; i < specs.length; i++) cvs.push(await EC.renderCard(specs[i], i, specs.length, footer)); }
+  try { if (document.fonts?.ready) await document.fonts.ready; for (let i = 0; i < specs.length; i++) cvs.push(await renderAny(specs[i], i, specs.length, footer)); }
   finally { done(); }
   const urls = cvs.map(c => c.toDataURL('image/png'));
   const names = specs.map((s, i) => `${base}_${String(i + 1).padStart(2, '0')}_${safe(s.label)}.png`);
-  EC.modal({ title: `教學圖卡（${specs.length} 張）`, wide: true, body: `<p class="small muted" style="margin-top:0">每張 1080×1350 像素，可以投影、傳到班級群組或列印。點圖片下方的按鈕下載單張；「全部下載」會打包成 ZIP。</p>
+  EC.modal({ title: `教學圖卡（${specs.length} 張）`, wide: true, body: `<p class="small muted" style="margin-top:0">每張 1080×1350 像素（直式），可以投影、傳到班級群組或列印。點圖片下方的按鈕下載單張；「全部下載」會打包成 ZIP。</p>
     <div class="card-grid">${urls.map((u, i) => `<figure><img src="${u}" alt="${esc(specs[i].label)}：${esc(specs[i].title)}" loading="lazy"><figcaption><span class="small b">${i + 1}. ${esc(specs[i].label)}</span><button class="btn sm" type="button" data-card="${i}">${EC.icon('download')}下載</button></figcaption></figure>`).join('')}</div>`,
     foot: `<button class="btn" data-print>${EC.icon('print')}列印用網頁</button><button class="btn gold" data-all>${EC.icon('download')}全部下載（ZIP）</button>`,
     onMount: m => {

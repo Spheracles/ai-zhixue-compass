@@ -8,7 +8,7 @@
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(navigator.userAgent);
-  const summary = () => `PWA v4｜${installed() ? '獨立 App 模式' : '瀏覽器模式'}｜${navigator.onLine ? '網路已連線' : '目前離線'}｜${offlineReady ? `離線資源已就緒（${cacheInfo.available}/${cacheInfo.total}）` : error || (cacheInfo ? `離線資源不完整（${cacheInfo.available}/${cacheInfo.total}），請連網使用` : supported ? '離線資源準備中' : '需使用 HTTPS／localhost 並在完整瀏覽器開啟')}｜${EC.cap.sample ? 'Claude 平台 AI（需連線）' : '規則式示範模式'}${persistText ? '｜'+persistText : ''}`;
+  const summary = () => `PWA v4｜${installed() ? '獨立 App 模式' : '瀏覽器模式'}｜${navigator.onLine ? '網路已連線' : '目前離線'}｜${offlineReady ? `離線資源已就緒（${cacheInfo.available}/${cacheInfo.total}）` : error || (cacheInfo ? `離線資源不完整（${cacheInfo.available}/${cacheInfo.total}），請連網使用` : supported ? '離線資源準備中' : '需使用 HTTPS／localhost 並在完整瀏覽器開啟')}｜${EC.cap.sample ? (EC.cap.sampleSource === 'key' ? 'Claude AI（教師金鑰，需連線）' : 'Claude 平台 AI（需連線）') : '規則式示範模式'}${persistText ? '｜'+persistText : ''}`;
   function verifyCache() {
     const worker=navigator.serviceWorker?.controller;
     if(!worker) { offlineReady=false; update(); return; }

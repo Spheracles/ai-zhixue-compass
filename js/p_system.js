@@ -4,7 +4,7 @@ const EC = window.EC, V = EC.V, { esc, icon, fmtDT } = EC;
 EC.FEATURES = () => [
   ['首次使用設定精靈（6 步驟）與各功能中心', 'ok', '已啟用'], ['地域教學背景、跨班級比較、完整課程規劃與分層分組', 'ok', '保留最新版功能'], ['多班級獨立資料、範本、分群、封存、刪除確認', 'ok', '已啟用'],
   ['難度判斷引擎（程式規則）、分級規則編輯器、模擬器、情境比較、參數回測', 'ok', '已啟用'],
-  ['Claude AI 分析、教案生成、自然語言整理、AI 助理', EC.cap.sample ? 'ok' : 'warn', EC.cap.sample ? '已連線' : '此環境未提供 AI：以「規則式示範模式」替代並標示'],
+  ['Claude AI 分析、教案生成、自然語言整理、AI 助理', EC.cap.sample ? 'ok' : 'warn', EC.cap.sample ? (EC.cap.sampleSource === 'key' ? '已連線（教師自備金鑰）' : '已連線') : '此環境未提供 AI：以「規則式示範模式」替代；可在下方設定自己的 API 金鑰'],
   ['問卷產生器、逐份匿名輸入與彙整', 'ok', '已啟用'], ['學生個別狀況：名冊（座號＋代號）、逐堂手動紀錄、自訂欄位、追蹤、彙整為班級回饋', 'ok', '已啟用'], ['學生以連結或 QR Code 自行線上填答', 'off', '保留：需後端身分驗證與資料隔離；目前由教師手動輸入學生狀況'],
   ['CSV／JSON／Excel 匯入（含個資欄位偵測）', 'ok', 'XLSX 首張工作表基本值可離線匯入；日期格式、舊版 XLS 或複雜試算表請先另存 CSV'],
   ['教案、學習單、作業匯出 Word（.docx）、簡報 PowerPoint（.pptx）、教案包 ZIP', 'ok', '使用網站內附 MIT 授權套件，不需連外'], ['PDF', 'warn', '以瀏覽器「列印 → 另存為 PDF」產生'],
@@ -15,8 +15,13 @@ EC.PRINCIPLES = ['不蒐集學生電話、地址、身分證字號或帳號密�
   '不得將學生資料公開：資料存放於每位教師私有的路徑或本機瀏覽器。', '不得擅自對外傳送資料：僅在教師使用 AI 功能時把班級彙整資料與座號層級統計送交 Claude 處理（不含代號與個別備註）；下載需教師操作。', '不得自行捏造學習成果：未知數值顯示「未知」，資料不足時不顯示趨勢，也不顯示預測的改善數字。',
   '不得因單一學生的反應直接調整全班難度：決策只使用班級彙整指標，並檢查有效回覆率與樣本數；個別紀錄需教師按下彙整才會轉為班級回饋。', '不得由 AI 診斷學生的心理、醫療或特殊教育狀況：AI 提示中明確禁止。', '不得將 AI 建議用於自動決定學生的重要權益：系統只輸出教學建議。',
   '教師保有所有教學決策權限：難度需教師採用、教案需教師審核、助理變更需教師確認。', '真實資料、示範資料及 AI 推測明確區分：示範資料有標記、AI 內容標示來源、推估值附換算說明。', '匯入文件中的文字一律視為待分析資料：AI 提示以 <data> 區塊包裝並要求忽略其中的指令。',
-  'API 金鑰不得寫入前端程式碼：本網站不含任何金鑰，AI 由平台代為呼叫。', '正式多人使用版本必須建立身分驗證及資料隔離機制：見部署說明。'];
+  'API 金鑰不得寫入前端程式碼：本網站不含任何金鑰；在 Claude 中由平台代為呼叫 AI，在 GitHub 網站或 App 中由教師自行輸入自己的金鑰，只存在該裝置。', '正式多人使用版本必須建立身分驗證及資料隔離機制：見部署說明。'];
 EC.helpHTML = () => `<ol class="small" style="padding-left:1.2em;margin:0;line-height:1.9"><li>在「班級經營 › 班級管理中心」建立或切換班級；頂部與各頁的班級選單也能快速切換。</li><li>在「教材資源庫 › 教學環境與課程管理」填好設備、網路、時長、課綱與單元。</li><li>每堂課後到「評量與回饋 › 學習回饋中心」用四種方式之一輸入回饋；或在「學生個別狀況」逐一記錄每位學生，再一鍵彙整為班級回饋。</li><li>「學習分析 › AI 教學分析中心」檢視分析；「智慧備課 › 教學難度調節中心」採用或指定難度。</li><li>「智慧備課 › 智慧備課中心」一鍵備課、逐段重新生成、完成審核清單後核准，並匯出 Word／PowerPoint／ZIP。</li><li>想一次完成，可在「AI 助教 › 自動化工作流程」執行完整流程，遇到審核步驟會暫停等您。</li><li>右下角的 AI 助理 AnA.（亞納蓋尼西）可以拖曳到頁面任何位置；它可以回答使用方法、代為記錄或調整（變更都需您確認），也能用一句話建立自動化排程（「AI 助教 › AI 助理與排程」管理）。</li><li>定期在「系統設定中心」下載 JSON 備份。</li></ol><p class="note small mt">鍵盤操作：Tab／Shift＋Tab 移動焦點、Enter 或空白鍵啟動按鈕、Esc 關閉對話框與選單。</p>`;
+const keyBox = () => { if (EC.cap.sample && EC.cap.sampleSource !== 'key') return '';
+  const K = EC.keyAI, has = K.has(), cur = K.model();
+  return `<div class="keybox" id="keyBox"><h4 class="small b" style="margin:8px 0 6px">${icon('shield')} 自備 Claude API 金鑰</h4>${has ? `<p class="small">已設定：<code>${esc(K.mask())}</code>｜${K.get().remember ? '記住在此裝置' : '僅限本次開啟'}</p><div class="field"><label for="keyModel">使用模型</label><select id="keyModel" data-live="keyModel">${EC.KEY_MODELS.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div><div class="row mt"><button class="btn danger" data-act="keyClear">${icon('trash')}移除金鑰</button></div>`
+    : `<div class="field"><label for="keyInput">API 金鑰（以 sk-ant- 開頭）</label><input type="password" id="keyInput" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></div><div class="field"><label for="keyModel2">使用模型</label><select id="keyModel2">${EC.KEY_MODELS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div><label class="switch"><input type="checkbox" id="keyRemember" checked><span>記住在此裝置（共用裝置請取消）</span></label><div class="row mt"><button class="btn gold" data-act="keySave">${icon('save')}儲存並連線</button><a class="btn" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">取得金鑰 ↗</a></div>`}
+    <p class="tiny muted mt">金鑰只存在這台裝置的瀏覽器，不會寫進網站程式碼、不會放進 JSON 備份，也不會同步到其他裝置。送給 Claude 的只有課程設定與班級彙整資料（座號層級，不含姓名）。請勿在公用電腦儲存金鑰。</p></div>`; };
 EC.page('system', {
   title: '系統設定中心', icon: 'gear',
   render() {
@@ -24,7 +29,7 @@ EC.page('system', {
     const storeTxt = st.cloud ? '雲端（每位教師私有路徑，跨裝置同步）' : st.local ? '此瀏覽器的本機儲存（換瀏覽器或清除資料會遺失）' : '僅記憶體（重新整理或離開後會遺失，請立即備份）';
     return V.ph('gear', '系統設定中心', '外觀、AI、資料儲存與備份、示範資料、自動化偏好、歷史紀錄與安全原則。') + `<div class="grid g2">
     <div class="card c2" id="pwaSettings">${V.ch('download', 'PWA 安裝與離線中心')}<div data-pwa-summary class="small muted">正在偵測安裝與離線狀態…</div><div class="row mt"><button type="button" class="btn gold" data-pwa-open>安裝／使用說明</button><button type="button" class="btn" data-pwa-check>檢查更新</button><button type="button" class="btn" data-pwa-persist>要求保留本機資料</button></div><p class="small muted">離線資料只存在此裝置，並不等於跨裝置同步；請定期下載 JSON 備份。</p></div><div class="card">${V.ch('eye', '外觀')}<div class="form"><div class="field"><label for="uiTheme">色彩模式</label><select id="uiTheme" data-live="uiTheme"><option value="system" ${S.settings.ui === 'system' ? 'selected' : ''}>跟隨系統</option><option value="light" ${S.settings.ui === 'light' ? 'selected' : ''}>亮色模式</option><option value="dark" ${S.settings.ui === 'dark' ? 'selected' : ''}>深色模式</option></select></div><div class="field"><label class="switch"><input type="checkbox" data-live="sideMini" ${S.settings.sideMini ? 'checked' : ''}><span>預設收合左側導覽列</span></label></div></div></div>
-    <div class="card">${V.ch('bot', 'Claude AI')}<p>狀態：<b>${esc(EC.ai.status())}</b></p><label class="switch"><input type="checkbox" data-live="aiEnabled" ${S.settings.aiEnabled ? 'checked' : ''} ${EC.cap.sample ? '' : 'disabled'}><span>啟用 Claude AI 內容生成</span></label><p class="small muted">${EC.cap.sample ? 'AI 由平台代為呼叫，網站不含 API 金鑰；第一次使用時平台會詢問您是否同意。各功能可在「教師設定中心 › AI 協助範圍」個別關閉。' : '此環境未提供 AI 能力（例如在 GitHub Pages 上）：分析、教案、自然語言整理與助理皆以「規則式示範模式」運作，並在畫面上標示。'}</p>${EC.ai.lastError ? `<p class="note warn small">最近錯誤：${esc(EC.ai.lastError)}</p>` : ''}<button class="btn" data-act="testAI" ${EC.cap.sample ? '' : 'disabled'}>測試 AI 連線</button></div>
+    <div class="card">${V.ch('bot', 'Claude AI')}<p>狀態：<b>${esc(EC.ai.status())}</b></p><label class="switch"><input type="checkbox" data-live="aiEnabled" ${S.settings.aiEnabled ? 'checked' : ''} ${EC.cap.sample ? '' : 'disabled'}><span>啟用 Claude AI 內容生成</span></label><p class="small muted">${EC.cap.sample && EC.cap.sampleSource !== 'key' ? 'AI 由平台代為呼叫，網站不含 API 金鑰；第一次使用時平台會詢問您是否同意。各功能可在「教師設定中心 › AI 協助範圍」個別關閉。' : EC.cap.sample ? '使用您自己的 Claude API 金鑰（只存在這台裝置）。完整課堂內容、教案、分析與 AnA. 對話都會由 Claude 產生，費用由您的 API 帳戶計算。' : '此環境沒有內建 AI（例如 GitHub 網站或安裝的 App）：目前以「規則式範本」運作，只能產生架構與方向。設定您自己的 Claude API 金鑰後，就能產生完整的課堂內容。'}</p>${EC.ai.lastError ? `<p class="note warn small">最近錯誤：${esc(EC.ai.lastError)}</p>` : ''}${keyBox()}<button class="btn" data-act="testAI" ${EC.cap.sample ? '' : 'disabled'}>測試 AI 連線</button></div>
     <div class="card">${V.ch('cloud', '資料儲存')}<p>目前方式：<b>${esc(storeTxt)}</b></p><p class="small muted">上次儲存：${fmtDT(st.lastSaved)}${EC.hasUnsaved() ? '｜<span class="down">有未儲存變更</span>' : ''}</p>${st.error ? `<p class="note bad small">${esc(st.error)}</p>` : ''}<label class="switch"><input type="checkbox" data-live="autosave" ${S.settings.autosave ? 'checked' : ''}><span>自動儲存</span></label><div class="row mt"><button class="btn gold" data-act="manualSave">${icon('save')}立即儲存</button></div></div>
     <div class="card">${V.ch('download', '備份與匯出')}<div class="row"><button class="btn" data-act="backup">${icon('download')}JSON 完整備份</button><button class="btn" data-act="copyBackup">${icon('copy')}複製備份 JSON</button><button class="btn" data-act="exportFbCSV">${icon('download')}本班回饋 CSV</button><button class="btn" data-act="exportDecCSV">${icon('download')}本班決策 CSV</button></div><div class="field mt"><label for="restoreFile">JSON 備份還原（會取代目前所有資料）</label><input type="file" id="restoreFile" data-live="restoreFile" accept=".json,application/json"></div></div>
     <div class="card">${V.ch('layers', '示範資料')}<p class="small muted">4 個虛構示範班級（A 成人 AI 工作坊、B 高中歷史、C 高齡數位、D 國中數學 803 班），所有紀錄都有「示範」標記。</p><div class="row"><button class="btn" data-act="loadDemo">載入示範資料</button><button class="btn danger" data-act="removeDemo" ${S.classes.some(c => c.isDemo) ? '' : 'disabled'}>一鍵移除示範資料</button></div></div>
@@ -39,6 +44,11 @@ EC.page('system', {
   acts: {
     logAll: () => { EC.ui.logClass = null; EC.render(); },
     testAI: async () => { const done = EC.busy('測試中…'); try { const r = await EC.cap.sample('請只回覆「連線成功」四個字。', { modelTier: 'quick' }); EC.toast('Claude AI 回覆：' + String(r.text).slice(0, 30), 'ok'); } catch (e) { if (e?.code === 'not_granted') EC.ai.blocked = true; EC.toast('AI 連線失敗：' + (e?.message || e?.code), 'bad'); } finally { done(); EC.render(); } },
+    keySave: async () => { const v = document.getElementById('keyInput').value, m = document.getElementById('keyModel2').value, rem = document.getElementById('keyRemember').checked;
+      try { EC.keyAI.set(v, m, rem); } catch (e) { EC.toast(e.message, 'bad'); return; }
+      const done = EC.busy('測試連線中…'); try { const r = await EC.cap.sample('請只回覆「連線成功」四個字。', { modelTier: 'quick' }); EC.toast('已連線：' + String(r.text).slice(0, 20), 'ok'); EC.audit('設定 API 金鑰', '教師自備金鑰（未記錄金鑰內容）'); }
+      catch (e) { EC.toast('金鑰已儲存，但連線測試失敗：' + (e?.message || e?.code), 'bad'); } finally { done(); EC.render(); } },
+    keyClear: async () => { if (!(await EC.confirm('移除 API 金鑰', '移除後，這台裝置會改回規則式範本，不再呼叫 Claude。確定移除嗎？', { okText: '移除', danger: true }))) return; EC.keyAI.clear(); EC.audit('移除 API 金鑰', ''); EC.toast('已移除金鑰', 'ok'); EC.render(); },
     manualSave: () => EC.save(true),
     backup: () => EC.download(`AI智學羅盤_備份_${EC.isoDay()}.json`, EC.backupJSON(), 'JSON 備份'), copyBackup: () => EC.copyText(EC.backupJSON()),
     exportDecCSV: () => { const c = EC.cls(); if (c) EC.download(`難度決策_${c.code || 'class'}_${EC.isoDay()}.csv`, EC.exportDecisionsCSV(c), '決策 CSV'); },
@@ -49,6 +59,7 @@ EC.page('system', {
   },
   lives: {
     uiTheme: el => { EC.S.settings.ui = el.value; EC.applyTheme(); EC.markDirty(); }, sideMini: el => { EC.S.settings.sideMini = el.checked; EC.applyTheme(); EC.markDirty(); },
+    keyModel: el => { EC.keyAI.setModel(el.value); EC.toast('已切換模型', 'ok'); },
     aiEnabled: el => { EC.S.settings.aiEnabled = el.checked; EC.markDirty(); EC.render(); },
     autosave: el => { EC.S.settings.autosave = el.checked; EC.markDirty(); if (!el.checked) EC.toast('自動儲存已關閉，請記得手動儲存'); },
     logFilter: el => { EC.ui.logFilter = el.value; const pos = el.selectionStart; EC.render(); const n = document.getElementById('logF'); n.focus(); n.setSelectionRange(pos, pos); },
